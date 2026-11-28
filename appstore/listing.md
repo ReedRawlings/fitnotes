@@ -8,18 +8,18 @@ This is a draft of everything App Store Connect asks for. Copy each field in as 
 |---|---|---|
 | **App name** (30 max) | `Progressive Lift: Gym Log` | 25 |
 | **Subtitle** (30 max) | `Weight Lifting Workout Tracker` | 30 |
-| **Keywords** (100 max) | `strength,overload,1rm,sets,reps,powerlifting,bodybuilding,routine,planner,journal,training,program` | 98 |
+| **Keywords** (100 max) | `strength,training,overload,1rm,routine,planner,plan,program,exercise,fitness,split,pr,powerlifting` | 98 |
 
-_Draft 2026-11-27. The subtitle was approved by the owner on 2026-11-27; the keywords and the rest of this copy are not yet approved. Nothing has been entered in App Store Connect. The previous version was subtitle `Private Workout & PR Tracker` (28) and keywords `weightlifting,strength,overload,1rm,max,sets,reps,powerlifting,bodybuilding,routine,journal,offline` (99). Why it changed: the subtitle now carries "workout tracker" and "weight lifting", the words Hevy and Strong lead with (`marketing/brand/app-store-naming-research-2026-11-27.md`); `weightlifting` left the keywords because the subtitle covers it; `offline` left because the app now syncs with iCloud; `max` made room for `planner`, `training` and `program`. "Private" and "PR" leave the subtitle; privacy stays in the promo text and the first line of the description._
+_Draft. Subtitle approved by the owner 2026-11-27. Keywords and copy revised 2026-11-28 after a competitor language check, and approved by the owner 2026-11-28 (relayed by the studio chat: "the rest of the changes look good to go"). On the owner's go-ahead, the studio chat entered the subtitle, keywords, promotional text and description in App Store Connect on 2026-11-28 (version 1.0, en-US) and reported they read back identical to this file. The App Review notes, copyright and screenshots are not entered yet, and nothing has been submitted. Previous versions: subtitle `Private Workout & PR Tracker` (28); keywords `weightlifting,strength,overload,1rm,max,sets,reps,powerlifting,bodybuilding,routine,journal,offline` (99), then on 2026-11-27 `strength,overload,1rm,sets,reps,powerlifting,bodybuilding,routine,planner,journal,training,program` (98). Why: the subtitle carries "workout tracker" and "weight lifting", the words Hevy and Strong lead with (`marketing/brand/app-store-naming-research-2026-11-27.md`). In the keywords, `sets`, `reps` and `journal` were dropped because they are not store search words and no ranking competitor uses them; `bodybuilding` was dropped for space; `plan`, `exercise`, `fitness`, `split` and `pr` were added (JEFIT and Stronger use "plan"; Strong and Gymverse use "exercise log" and "fitness log"). `offline` left when the app gained iCloud sync. `program` and `plan` are keywords only: the app has no prebuilt programs, so visible copy must never claim them._
 
 Rules the keywords follow:
 - No word repeats one already in the name or subtitle. Apple indexes those already, so a repeat wastes characters.
 - There are no spaces after the commas.
 - No competitor names are included, since Apple rejects those.
-- Apple combines words across the three fields. So the listing can match searches such as "gym workout log", "weight lifting tracker", "strength training planner", "workout journal" and "progressive overload".
+- Apple combines words across the three fields. So the listing can match searches such as "gym workout log", "weight lifting tracker", "strength training planner", "fitness tracker", "workout split" and "progressive overload".
 - `lift` (name) and `lifting` (subtitle) are different words to Apple's index as far as is known; it isn't settled whether Apple stems them.
 
-Other words you could swap in later: `max`, `notebook`, `hypertrophy`, `split`, `barbell`, `private`.
+Other words you could swap in later: `bodybuilding`, `max`, `notebook`, `hypertrophy`, `barbell`, `private`.
 
 ## Promotional text (170 max; you can change it anytime without a review; it doesn't affect search)
 
@@ -43,6 +43,8 @@ LOGGING THAT STAYS OUT OF YOUR WAY
 • Rest timer with a Live Activity on the Lock Screen and Dynamic Island
 • RPE and RIR tracking, if you train that way
 • Pounds or kilograms, set globally or per exercise
+• Supersets: link exercises in a workout and the app moves you between them, starting the rest timer after the last one
+• Plate calculator for barbell lifts: enter a weight and see which plates go on each side
 
 ROUTINES AND SCHEDULES
 • Build routines once and start them in a tap
@@ -57,7 +59,7 @@ INSIGHTS THAT ANSWER "AM I GETTING STRONGER?"
 • Your Year in Review
 
 PRIVATE BY DESIGN
-• Your data lives on your iPhone and syncs through your own private iCloud, so it's on your other devices too. No account, no sign-in, no tracking
+• Your data lives on your iPhone and syncs through your own private iCloud, so it's there on your next iPhone too. No account, no sign-in, no tracking
 • The developer never sees your workouts: there's no server of ours involved
 • Export your full history to CSV at any time, so your data stays yours
 

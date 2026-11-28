@@ -5,7 +5,7 @@ _Written 2026-11-27 against build 1.0 (19), commit `0f7fc90`. The owner sets the
 ## Done in the working tree (not committed)
 
 - Copy that contradicted iCloud sync: promo text, description privacy lines, App Review notes and the `offline` keyword in `listing.md`; the "no server" answer and the delete-the-app answer in `docs/index.html`. `appstore/privacy.html` is now an exact copy of `docs/privacy.html` (it had a mailto link instead of the support link).
-- Listing draft: subtitle and keywords in `listing.md` (see the draft note there).
+- Listing: subtitle, keywords and copy in `listing.md`, approved by the owner (2026-11-27 and 2026-11-28) and entered in App Store Connect on 2026-11-28 (see the note there).
 - fastlane: `fastlane/Appfile`, `fastlane/Fastfile`, `Gemfile`. `fastlane check` tests the API key and compares build numbers; `fastlane upload` archives Release and uploads to TestFlight. The key is read from `~/.wellness-studio/asc.json` at run time; `*.p8` is now in `.gitignore`.
 - Support and privacy pages are live (both HTTP 200 on 2026-11-27). The live privacy page already describes iCloud. The live support page still has the old "Yes" answer to "Does deleting the app delete my workouts?" until the repo is pushed.
 
@@ -52,7 +52,8 @@ Captions aren't overlaid yet; whether to frame or caption them is the owner's ca
 - [ ] Upgrade over build 17 or 18 with existing workouts: after installing the new build, every workout, routine and PR is still there.
 
 ### 4. App Store Connect (only you can fill these in)
-- [ ] Approve and enter the name, subtitle, keywords, promo text, description and review notes from `listing.md`.
+- [x] Name, subtitle, keywords, promo text and description: approved, and entered by the studio chat on 2026-11-28 (version 1.0, en-US).
+- [ ] Enter the App Review notes from `listing.md`.
 - [ ] Privacy label: "Data Not Collected" (iCloud private-database data isn't collected by the developer).
 - [ ] Age rating questionnaire: all None/No, aiming for 4+.
 - [ ] Copyright: `2026 Future Selves` (confirm the name).
