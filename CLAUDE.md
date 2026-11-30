@@ -172,7 +172,7 @@ All numeric data uses monospaced fonts. Primary actions use coral-orange gradien
 ## Gotchas
 
 - **Naming:** the user-facing name is "Progressive Lift". Never add "FitNotes" to user-visible strings. "FitNotes" is also the name of an established third-party workout log (not verified here), so it can't be the store name.
-- **Secrets:** git history (commits `fb7b1a6`/`21346dd`, 2025-12-26, until `207dc0a`) contains a Supabase project URL and an `sb_secret_` key in `FitNotes/Config/Secrets.swift`. The GitHub repo is **public**. The key must be revoked in Supabase (owner action). Never re-add secrets: `Secrets.swift` and `*.xcconfig` are gitignored.
+- **Secrets:** git history (commits `fb7b1a6`/`21346dd`, 2025-12-26, until `207dc0a`) contains a Supabase project URL and an `sb_secret_` key in `FitNotes/Config/Secrets.swift`. The GitHub repo is **public**. That Supabase project was deleted on 2026-11-29, so the key is dead. Never re-add secrets: `Secrets.swift` and `*.xcconfig` are gitignored.
 - **CloudKit sync is on by default** (`CloudSync.isEnabled` reads UserDefaults `iCloudSyncEnabled`, default true). No UI sets that key yet. Turning it off would need a relaunch.
 - `aps-environment` is `development` in the entitlements. Automatic signing switches it to production on App Store export. Don't hand-edit it.
 - `.DS_Store` and `xcuserdata/` files are tracked in git despite `.gitignore`, so they show up as modified constantly. Don't commit them.

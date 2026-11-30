@@ -60,7 +60,7 @@ Captions aren't overlaid yet; whether to frame or caption them is the owner's ca
 - [ ] EU Digital Services Act trader status, or exclude EU storefronts.
 - [ ] Support URL and privacy policy URL as in `listing.md`.
 - [ ] Screenshots, in the order you choose.
-- [ ] Confirm the old Supabase project is deleted (studio `INBOX.md` item 0).
+- [x] Old Supabase project deleted (2026-11-29).
 
 ### 5. Upload (once 1 to 3 pass)
 - [ ] Install fastlane (`brew install fastlane`, or `bundle install` with a newer Ruby than the system 2.6).

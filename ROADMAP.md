@@ -4,13 +4,13 @@ _Last reviewed 2026-11-26, at commit `0f7fc90` (build 1.0 (19)). Facts come from
 
 ## Status
 
-The app is feature-complete for a free v1. It has App Store Connect listing copy, an icon, privacy manifests, hosted support and privacy pages, and 6.9"/6.3" screenshots, and build 17 was bumped "for TestFlight upload". Whether it was uploaded is unknown; confirm with the owner. The big risk is iCloud sync via CloudKit (schema V3 plus a deduplicator), which landed this morning in build 19. It hasn't been proven on two real devices, and its CloudKit schema hasn't been deployed to Production. A Supabase secret key also sits in the public repo's history and must be revoked.
+The app is feature-complete for a free v1. It has App Store Connect listing copy, an icon, privacy manifests, hosted support and privacy pages, and 6.9"/6.3" screenshots, and build 17 was bumped "for TestFlight upload". Whether it was uploaded is unknown; confirm with the owner. The big risk is iCloud sync via CloudKit (schema V3 plus a deduplicator), which landed this morning in build 19. It hasn't been proven on two real devices, and its CloudKit schema hasn't been deployed to Production. An old Supabase secret key sits in the public repo's history; its project was deleted on 2026-11-29, so the key is dead.
 
 **Ship-readiness: ~80%.** The code and assets are largely done. What's left is mostly verification and console work.
 
 ## Blockers to first App Store release
 
-- [ ] **Revoke the leaked Supabase secret key.** It sits in public GitHub history (commits `fb7b1a6`/`21346dd`). Rotate or delete it in the Supabase dashboard, or delete the project, since the app no longer uses Supabase. This is an owner action. Rewriting history is optional; revoking the key is not.
+- [x] **Revoke the leaked Supabase secret key.** The Supabase project it belonged to was deleted on 2026-11-29, so the key in public GitHub history (commits `fb7b1a6`/`21346dd`) no longer works. Rewriting history is optional.
 - [ ] **Test CloudKit sync on real hardware.** Install build 19 from TestFlight on 2 devices with the same Apple Account. Check first-launch dedup of the exercise library, same-day workouts, and edits and deletes on both sides. Check a device that's signed out of iCloud. Also upgrade over a TestFlight 17 or 18 install (if one exists) to exercise the V2 to V3 migration on a real store.
 - [ ] **Deploy the CloudKit schema to Production** in the CloudKit Console for `iCloud.Future-Selves.FitNotes`. Do this after a dev build has created every record type, and before the App Store build is reviewed. Without it, production sync fails silently.
 - [x] **Fix copy that contradicts iCloud sync** (done 2026-11-27 in the working tree, not committed; see `appstore/release-checklist.md`):
@@ -81,4 +81,4 @@ There's no paywall, so no subscription disclosure is needed. Crash risk is low: 
 - **Guideline 4.2 (minimum functionality) and 4.3 (spam):** low. The app is substantial. Keep "FitNotes" out of the store name; whether that name conflicts is unverified.
 - **Third-party names and quotes:** onboarding once quoted Greg Doucette (Dec 2025). No such string exists in the current code; re-check before submitting if onboarding copy changes.
 - **CloudKit data integrity:** the deduplicator deletes records it thinks are duplicates. A bug here could lose user data across all devices. This is the highest product risk, so test it before release.
-- **Security:** the leaked Supabase secret key is in a public repo. This is a reputational and data risk until it's revoked, though it isn't an App Review issue.
+- **Security:** the leaked Supabase secret key is still readable in the public repo's history, but its project is deleted and the key is dead.
