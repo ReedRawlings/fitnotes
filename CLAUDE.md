@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 |---|---|
 | Display name | `Progressive Lift` (`INFOPLIST_KEY_CFBundleDisplayName`, `AppInfo.displayName`). Planned App Store name: `Progressive Lift: Gym Log` (`appstore/listing.md`) |
 | Bundle ID | `Future-Selves.FitNotes`. Widget: `Future-Selves.FitNotes.RestTimerWidget` |
-| Version / build | `MARKETING_VERSION = 1.0`, `CURRENT_PROJECT_VERSION = 19` (all 8 build configs must match; bump every config) |
+| Version / build | `MARKETING_VERSION = 1.0`, `CURRENT_PROJECT_VERSION = 20` (all 8 build configs must match; bump every config) |
 | Min iOS | 17.0. iPhone only (`TARGETED_DEVICE_FAMILY = 1`), portrait only |
 | Team | `6N75SAQ2KX`, automatic signing. Copyright "Future Selves" |
 | iCloud container | `iCloud.Future-Selves.FitNotes` (CloudKit, private DB) |
@@ -21,7 +21,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | Category | Health & Fitness (`LSApplicationCategoryType`) |
 | Encryption | `ITSAppUsesNonExemptEncryption = NO` |
 | Support / privacy URLs | https://reedrawlings.github.io/fitnotes/ and `/privacy.html` (from `docs/`, GitHub Pages) |
-| App Store Connect record / Apple ID | "Progressive Lift: Gym Log", Apple ID 6754669063, version 1.0 in Prepare for Submission; builds 17 to 19 in TestFlight |
+| App Store Connect record / Apple ID | "Progressive Lift: Gym Log", Apple ID 6754669063, version 1.0 in Prepare for Submission; builds 17 to 20 in TestFlight |
 
 ## Repo layout
 

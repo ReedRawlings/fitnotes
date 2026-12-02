@@ -65,4 +65,5 @@ Captions aren't overlaid yet; whether to frame or caption them is the owner's ca
 ### 5. Upload
 - [x] fastlane installed with Homebrew (2026-12-01).
 - [x] `CURRENT_PROJECT_VERSION` is 20 in all eight build configs, committed (`0c170af`). Unit tests pass.
-- [ ] `fastlane upload` from `apps/fitnotes`. Tried 2026-12-01: the archive succeeds, the export fails on signing. The API key (App Manager) can't use the cloud-managed distribution certificate, there is no distribution certificate on this Mac, and Xcode's saved Apple account login has expired. Fix: sign in again under Xcode → Settings → Accounts, then either rerun the export or use Organizer → Distribute App on the archive "FitNotes 2026-12-01 20.58.22".
+- [x] Build 20 uploaded 2026-12-01 and processed (VALID in App Store Connect). `fastlane upload` archived it but could not sign the export: the App Manager API key can't use the cloud-managed distribution certificate. What worked: `xcodebuild -exportArchive -allowProvisioningUpdates` with the Apple account signed in to Xcode, then `xcrun altool --upload-app` with the API key. The lane needs the same change before it can be used end to end.
+- [ ] Attach build 20 (or later) to version 1.0 once the sync tests pass.

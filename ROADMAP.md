@@ -28,7 +28,7 @@ The app is feature-complete for a free v1. It has App Store Connect listing copy
   - EU DSA trader status, or exclude EU storefronts
   - Confirm that the name "Progressive Lift: Gym Log" is available
 - [x] **Confirm GitHub Pages is live** (both 200 on 2026-11-27; the support FAQ fix goes live on push) at https://reedrawlings.github.io/fitnotes/ and `/privacy.html`. These are the support and privacy URLs.
-- [ ] **Do a final upload with build ≥ 20** through fastlane. `fastlane/` added 2026-11-27 (`fastlane check`, `fastlane upload`), not yet run.
+- [x] **Upload build 20.** Uploaded 2026-12-01 and processed; not yet attached to version 1.0. How it was signed and uploaded is in `appstore/release-checklist.md`.
 
 Already done (verified in the repo):
 - 1024×1024 app icon with no alpha channel
