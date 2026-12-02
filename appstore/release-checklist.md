@@ -62,7 +62,7 @@ Captions aren't overlaid yet; whether to frame or caption them is the owner's ca
 - [ ] Screenshots, in the order you choose.
 - [x] Old Supabase project deleted (2026-11-29).
 
-### 5. Upload (once 1 to 3 pass)
-- [ ] Install fastlane (`brew install fastlane`, or `bundle install` with a newer Ruby than the system 2.6).
-- [ ] Bump `CURRENT_PROJECT_VERSION` to 20 in all eight build configs and commit.
-- [ ] `fastlane check`, then `fastlane upload` from `apps/fitnotes`.
+### 5. Upload
+- [x] fastlane installed with Homebrew (2026-12-01).
+- [x] `CURRENT_PROJECT_VERSION` is 20 in all eight build configs, committed (`0c170af`). Unit tests pass.
+- [ ] `fastlane upload` from `apps/fitnotes`. Tried 2026-12-01: the archive succeeds, the export fails on signing. The API key (App Manager) can't use the cloud-managed distribution certificate, there is no distribution certificate on this Mac, and Xcode's saved Apple account login has expired. Fix: sign in again under Xcode → Settings → Accounts, then either rerun the export or use Organizer → Distribute App on the archive "FitNotes 2026-12-01 20.58.22".

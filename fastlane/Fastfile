@@ -82,8 +82,7 @@ platform :ios do
       export_method: "app-store",
       clean: true,
       output_directory: OUTPUT_DIR,
-      xcargs: auth,
-      export_xcargs: auth
+      xcargs: auth # export needs no extra flags: gym passes the API key itself once it is in lane context
     )
 
     upload_to_testflight(
