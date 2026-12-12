@@ -75,11 +75,11 @@ The first release of Progressive Lift. Log your sets, follow your progression, a
 ## App information
 
 - **Primary category:** Health & Fitness
-- **Secondary category:** Sports (optional)
+- **Secondary category:** Productivity (as entered in App Store Connect)
 - **Support URL:** `https://reedrawlings.github.io/fitnotes/` (served from `docs/index.html` by GitHub Pages)
 - **Marketing URL:** optional
 - **Privacy policy URL:** `https://reedrawlings.github.io/fitnotes/privacy.html` (served from `docs/privacy.html`)
-- **Copyright:** `2026 Future Selves` (confirm the name)
+- **Copyright:** `2026 Reed Rawlings` (as entered in App Store Connect)
 
 ## App Privacy (the privacy "nutrition label")
 
@@ -88,20 +88,9 @@ The first release of Progressive Lift. Log your sets, follow your progression, a
 
 ## Age rating questionnaire
 
-Answer **None** or **No** to everything:
-- violence
-- sexual content
-- profanity
-- drugs
-- gambling
-- horror
-- medical or treatment information
-- user-generated content
-- messaging/chat
-- unrestricted web access
-- advertising
+Entered: the result is **9+** (4+ on OS versions earlier than 26).
 
-This should come out as **4+**. The "medical/wellness" question is about medical treatment advice, and a lifting log doesn't give any.
+Apple's questionnaire (updated 2025) has a "Health or Wellness Topics" item. Apple's examples for it include "exercise recommendations", and the app suggests your next weight, so the answer is **Yes**, and that gives 9+. Everything else is **None** or **No**: medical or treatment information, violence, mature themes, sexuality, gambling and other chance-based activities, user-generated content, messaging, social media, shared location, unrestricted web access, advertising, parental controls and age assurance.
 
 ## Export compliance
 

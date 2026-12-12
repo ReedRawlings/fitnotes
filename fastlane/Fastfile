@@ -6,11 +6,13 @@
 #
 #   fastlane check    # proves the key loads and prints the latest TestFlight build number. No upload.
 #   fastlane upload   # archives the FitNotes scheme (Release) and uploads it to TestFlight.
+#                     # The export step signs with the Apple account signed in to Xcode (Settings > Accounts).
 #
 # Bump CURRENT_PROJECT_VERSION in every build config of project.pbxproj (and commit) before `upload`;
 # the lane refuses to run if the build number isn't higher than the latest one in App Store Connect.
 
 require "json"
+require "fileutils"
 
 default_platform(:ios)
 
@@ -69,23 +71,50 @@ platform :ios do
     latest = latest_testflight_build_number(initial_build_number: 0)
     UI.user_error!("Build #{local} is not higher than #{latest} in App Store Connect. Bump CURRENT_PROJECT_VERSION in all configs first.") if local <= latest
 
-    # Automatic signing: let xcodebuild fetch profiles with the same API key (no Xcode login needed).
+    # Archive: automatic signing, profiles fetched with the API key (no Xcode login needed).
     auth = "-allowProvisioningUpdates " \
            "-authenticationKeyPath '#{key[:key_path]}' " \
            "-authenticationKeyID #{key[:key_id]} " \
            "-authenticationKeyIssuerID #{key[:issuer_id]}"
 
+    archive_path = File.expand_path("../#{OUTPUT_DIR}/FitNotes.xcarchive") # lanes run from fastlane/, so this is <repo>/build/fastlane
     build_app(
       project: PROJECT,
       scheme: SCHEME,
       configuration: "Release",
-      export_method: "app-store",
       clean: true,
-      output_directory: OUTPUT_DIR,
-      xcargs: auth # export needs no extra flags: gym passes the API key itself once it is in lane context
+      archive_path: archive_path,
+      skip_package_ipa: true, # export below, not with gym
+      xcargs: auth
     )
 
+    # Export: the App Manager API key can't use the cloud-managed distribution certificate
+    # (2026-12-01), so export with the Apple account signed in to Xcode. This is what made build 20.
+    export_dir = File.expand_path("../#{OUTPUT_DIR}/export")
+    options_plist = File.expand_path("../#{OUTPUT_DIR}/ExportOptions.plist")
+    FileUtils.mkdir_p(export_dir)
+    File.write(options_plist, <<~PLIST)
+      <?xml version="1.0" encoding="UTF-8"?>
+      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+      <plist version="1.0">
+      <dict>
+        <key>method</key><string>app-store-connect</string>
+        <key>signingStyle</key><string>automatic</string>
+        <key>teamID</key><string>6N75SAQ2KX</string>
+        <key>destination</key><string>export</string>
+      </dict>
+      </plist>
+    PLIST
+    sh("xcodebuild", "-exportArchive",
+       "-archivePath", archive_path,
+       "-exportPath", export_dir,
+       "-exportOptionsPlist", options_plist,
+       "-allowProvisioningUpdates")
+    ipa = Dir[File.join(export_dir, "*.ipa")].first
+    UI.user_error!("Export made no .ipa in #{export_dir}. Is Xcode signed in to the Apple account?") unless ipa
+
     upload_to_testflight(
+      ipa: ipa,
       skip_waiting_for_build_processing: true,
       skip_submission: true # never sends to beta review or external testers
     )
