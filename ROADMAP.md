@@ -38,6 +38,10 @@ There's no paywall, so no subscription disclosure is needed. Crash risk is low: 
 
 ## Next version (1.1, small and shippable)
 
+In review (branch `claude/progressive-lift-1.1-home-finish`, not merged, not built yet): Home stats fixes and new stats (Weeks Active no longer drops to 0 early in the week, Last Workout skips empty workouts, Volume this week with change, New records this month, weekly-workout goal progress) and a Finish Workout summary sheet with notes. See the PR for details.
+
+Still to do:
+
 1. **iCloud sync toggle and status row** in Settings → Preferences. `CloudSync.enabledKey` exists, but no UI sets it. Show "Syncing with iCloud" or "iCloud unavailable".
 2. **Missed-day handling** for scheduled routines. A `TODO` is at `ContentView.swift:948`: offer to shift the schedule when days are missed.
 3. **Insights PRs for reps-only exercises.** Today Insights PR lists are weight-only.
