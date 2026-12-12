@@ -736,3 +736,137 @@ final class RepsOnlyTests: XCTestCase {
         XCTAssertEqual(reps, 16)
     }
 }
+
+// MARK: - Home stats and workout summary (1.1)
+
+final class StatsServiceTests: XCTestCase {
+
+    private var calendar: Calendar {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        cal.firstWeekday = 1 // Sunday
+        return cal
+    }
+
+    private func date(_ y: Int, _ m: Int, _ d: Int, hour: Int = 12) -> Date {
+        calendar.date(from: DateComponents(year: y, month: m, day: d, hour: hour))!
+    }
+
+    private func set(_ weight: Double?, _ reps: Int?, on day: Date, unit: String = "kg", completed: Bool = true) -> WorkoutSet {
+        WorkoutSet(exerciseId: UUID(), order: 1, reps: reps, weight: weight, unit: unit, isCompleted: completed, date: day)
+    }
+
+    // 2026-12-09 is a Wednesday; its week starts Sunday 2026-12-06.
+
+    func testStreakCountsCurrentWeekWhenItHasAWorkout() {
+        let dates = [date(2026, 12, 7), date(2026, 12, 1), date(2026, 11, 24)]
+        XCTAssertEqual(StatsService.shared.weeksActiveStreak(workoutDates: dates, now: date(2026, 12, 9), calendar: calendar), 3)
+    }
+
+    func testEmptyCurrentWeekDoesNotResetStreak() {
+        // Nothing yet this week, but the two weeks before are active
+        let dates = [date(2026, 12, 1), date(2026, 11, 24)]
+        XCTAssertEqual(StatsService.shared.weeksActiveStreak(workoutDates: dates, now: date(2026, 12, 9), calendar: calendar), 2)
+    }
+
+    func testStreakIsZeroWhenLastWeekWasAlsoEmpty() {
+        let dates = [date(2026, 11, 24)]
+        XCTAssertEqual(StatsService.shared.weeksActiveStreak(workoutDates: dates, now: date(2026, 12, 9), calendar: calendar), 0)
+    }
+
+    func testStreakStopsAtFirstEmptyWeek() {
+        // Active this week and last week, gap the week before, older activity ignored
+        let dates = [date(2026, 12, 8), date(2026, 12, 2), date(2026, 11, 18)]
+        XCTAssertEqual(StatsService.shared.weeksActiveStreak(workoutDates: dates, now: date(2026, 12, 9), calendar: calendar), 2)
+    }
+
+    func testLastLiftUsesNewestDate() {
+        let now = date(2026, 12, 9)
+        XCTAssertEqual(StatsService.shared.daysSinceLastLiftText(workoutDates: [], now: now, calendar: calendar), "Never")
+        XCTAssertEqual(StatsService.shared.daysSinceLastLiftText(workoutDates: [date(2026, 12, 9, hour: 7)], now: now, calendar: calendar), "Today")
+        XCTAssertEqual(StatsService.shared.daysSinceLastLiftText(workoutDates: [date(2026, 12, 8)], now: now, calendar: calendar), "1 day")
+        XCTAssertEqual(StatsService.shared.daysSinceLastLiftText(workoutDates: [date(2026, 12, 2), date(2026, 12, 6)], now: now, calendar: calendar), "3 days")
+    }
+
+    func testLastLiftSkipsEmptyNewestWorkout() throws {
+        let schema = Schema(versionedSchema: FitNotesSchemaV3.self)
+        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)])
+        let context = ModelContext(container)
+        let now = Date()
+        let threeDaysAgo = Calendar.current.date(byAdding: .day, value: -3, to: now)!
+
+        let older = Workout(name: "Push", date: threeDaysAgo)
+        context.insert(older)
+        let item = WorkoutExercise(exerciseId: UUID(), order: 0)
+        context.insert(item)
+        older.exercises = [item]
+        let emptyToday = Workout(name: "", date: now) // opened today, nothing added yet
+        context.insert(emptyToday)
+        try context.save()
+
+        XCTAssertEqual(StatsService.shared.getDaysSinceLastLift(workouts: [older, emptyToday], now: now), "3 days")
+        // The empty workout doesn't count toward the streak either
+        XCTAssertEqual(StatsService.shared.getWeeksActiveStreak(workouts: [emptyToday], now: now), 0)
+    }
+
+    func testWeekToDateComparesWithSamePointLastWeek() {
+        let now = date(2026, 12, 9) // Wednesday
+        let sets = [
+            set(100, 10, on: date(2026, 12, 7)),            // this week: 1,000
+            set(100, 5, on: date(2026, 12, 9, hour: 20)),   // later today still counts: 500
+            set(100, 10, on: date(2026, 12, 1)),            // last Tue: 1,000
+            set(100, 10, on: date(2026, 12, 2, hour: 22)),  // last Wed evening counts: 1,000
+            set(100, 10, on: date(2026, 12, 4)),            // last Fri: after the same point, ignored
+            set(500, 10, on: date(2026, 12, 7), completed: false), // unchecked, ignored
+        ]
+        let result = StatsService.shared.periodToDateVolume(sets: sets, period: .weekOfYear, now: now, calendar: calendar)
+        XCTAssertEqual(result.current, 1_500, accuracy: 0.01)
+        XCTAssertEqual(result.previous, 2_000, accuracy: 0.01)
+        XCTAssertEqual(result.changePercent!, -25, accuracy: 0.01)
+    }
+
+    func testMonthToDateClampsShortPreviousMonth() {
+        // Mar 31: last month (Feb) has 28 days, so all of February is the comparison
+        let now = date(2027, 3, 31)
+        let sets = [
+            set(100, 10, on: date(2027, 3, 2)),
+            set(100, 10, on: date(2027, 2, 28)),
+            set(100, 10, on: date(2027, 2, 27)),
+        ]
+        let result = StatsService.shared.periodToDateVolume(sets: sets, period: .month, now: now, calendar: calendar)
+        XCTAssertEqual(result.current, 1_000, accuracy: 0.01)
+        XCTAssertEqual(result.previous, 2_000, accuracy: 0.01)
+    }
+
+    func testPeriodVolumeConvertsPoundsToKg() {
+        let now = date(2026, 12, 9)
+        let result = StatsService.shared.periodToDateVolume(sets: [set(100, 10, on: now, unit: "lbs")], period: .weekOfYear, now: now, calendar: calendar)
+        XCTAssertEqual(result.current, 453.592, accuracy: 0.01)
+        XCTAssertNil(result.changePercent) // nothing last week to compare with
+    }
+
+    func testNewRecordRules() {
+        let day = date(2026, 12, 9)
+        let before = date(2026, 12, 1)
+        // Heavier weight beats a higher-volume lighter set
+        XCTAssertTrue(StatsService.isNewRecord(todaySets: [set(102.5, 2, on: day)], earlierSets: [set(100, 20, on: before)], isRepsOnly: false))
+        // Equal is not a record
+        XCTAssertFalse(StatsService.isNewRecord(todaySets: [set(100, 5, on: day)], earlierSets: [set(100, 3, on: before)], isRepsOnly: false))
+        // First ever session has nothing to beat
+        XCTAssertFalse(StatsService.isNewRecord(todaySets: [set(100, 5, on: day)], earlierSets: [], isRepsOnly: false))
+        // Unchecked sets don't count
+        XCTAssertFalse(StatsService.isNewRecord(todaySets: [set(200, 5, on: day, completed: false)], earlierSets: [set(100, 5, on: before)], isRepsOnly: false))
+        // Units are compared in kg: 225 lb (~102 kg) beats 100 kg
+        XCTAssertTrue(StatsService.isNewRecord(todaySets: [set(225, 1, on: day, unit: "lbs")], earlierSets: [set(100, 1, on: before)], isRepsOnly: false))
+        // Reps-only exercises compete on reps
+        XCTAssertTrue(StatsService.isNewRecord(todaySets: [set(nil, 31, on: day)], earlierSets: [set(nil, 30, on: before)], isRepsOnly: true))
+    }
+
+    func testWeightComparisonPhrase() {
+        XCTAssertNil(StatsService.shared.weightComparisonPhrase(forKg: 50))
+        XCTAssertEqual(StatsService.shared.weightComparisonPhrase(forKg: 480), "a grand piano")
+        XCTAssertEqual(StatsService.shared.weightComparisonPhrase(forKg: 7_400), "an African elephant")
+        XCTAssertEqual(StatsService.shared.weightComparisonPhrase(forKg: 2_600), "a pickup truck")
+        XCTAssertEqual(StatsService.shared.weightComparisonPhrase(forKg: 33_000), "3 school buses")
+    }
+}

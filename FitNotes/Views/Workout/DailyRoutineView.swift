@@ -17,6 +17,10 @@ struct WorkoutView: View {
     @State private var showingFinishConfirmation = false
     @State private var pendingFinishWorkout: Workout?
     @State private var uncheckedSetCount = 0
+    /// The workout whose summary sheet is showing (right after Finish, or from "Finished at").
+    @State private var summaryWorkout: Workout?
+    /// True when the summary opened from Finish (only then may we ask for a rating).
+    @State private var summaryFollowsFinish = false
 
     // Track the last workout count to force refresh
     private var workoutCount: Int { workouts.count }
@@ -64,18 +68,6 @@ struct WorkoutView: View {
                     .ignoresSafeArea()
                 
                 VStack(spacing: 0) {
-                    if appState.showWorkoutFinishedBanner {
-                        WorkoutFinishedBannerView()
-                            .onAppear {
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                                    appState.showWorkoutFinishedBanner = false
-                                    // Just finished a workout: a good moment to ask for a rating
-                                    if ReviewPrompt.consumeRequestIfDue(workoutCount: workouts.count) {
-                                        requestReview()
-                                    }
-                                }
-                            }
-                    }
                     // Date header
                     HStack {
                         Spacer()
@@ -233,12 +225,22 @@ struct WorkoutView: View {
                         .padding(.horizontal, 20)
                         .padding(.bottom, 20)
                     } else {
-                        if let finishedAt = getWorkoutForDate(displayDate)?.finishedAt {
-                            Label("Finished at \(finishedAt.formatted(date: .omitted, time: .shortened))",
-                                  systemImage: "checkmark.circle.fill")
+                        if let finishedWorkout = getWorkoutForDate(displayDate),
+                           let finishedAt = finishedWorkout.finishedAt {
+                            // Tap to see the summary again or edit the workout's notes
+                            Button(action: { summaryWorkout = finishedWorkout }) {
+                                HStack(spacing: 6) {
+                                    Label("Finished at \(finishedAt.formatted(date: .omitted, time: .shortened))",
+                                          systemImage: "checkmark.circle.fill")
+                                    Image(systemName: "chevron.right")
+                                        .font(.system(size: 11, weight: .semibold))
+                                }
                                 .font(.system(size: 14, weight: .medium))
                                 .foregroundColor(.textSecondary)
-                                .padding(.bottom, 8)
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                            .accessibilityHint("Shows the workout summary and notes")
+                            .padding(.bottom, 8)
                         }
                         PrimaryActionButton(title: "Add Exercise") {
                             showingAddExercise = true
@@ -256,6 +258,19 @@ struct WorkoutView: View {
             Text(uncheckedSetCount == 1
                  ? "1 set isn't checked off. It won't count toward your stats."
                  : "\(uncheckedSetCount) sets aren't checked off. They won't count toward your stats.")
+        }
+        .sheet(item: $summaryWorkout, onDismiss: {
+            // Just finished a workout: a good moment to ask for a rating
+            guard summaryFollowsFinish else { return }
+            summaryFollowsFinish = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                if ReviewPrompt.consumeRequestIfDue(workoutCount: workouts.count) {
+                    requestReview()
+                }
+            }
+        }) { workout in
+            WorkoutSummarySheet(workout: workout)
+                .environmentObject(appState)
         }
         .sheet(isPresented: $showingAddExercise) {
             if let workout = getWorkoutForDate(displayDate) {
@@ -332,9 +347,8 @@ struct WorkoutView: View {
         try? modelContext.save()
         appState.cancelRestTimer()
         UINotificationFeedbackGenerator().notificationOccurred(.success)
-        withAnimation(.standardSpring) {
-            appState.showWorkoutFinishedBanner = true
-        }
+        summaryFollowsFinish = true
+        summaryWorkout = workout
     }
 
     private func goToPreviousDay() {
@@ -586,11 +600,7 @@ struct WorkoutExerciseRowView: View {
     // Reps-only exercises have no weight, so their PR is a new best rep count.
 
     private func prScore(_ set: WorkoutSet) -> Double? {
-        if exercise?.isRepsOnly == true {
-            return set.reps.map(Double.init)
-        }
-        guard let weight = set.weight, weight > 0, (set.reps ?? 0) > 0 else { return nil }
-        return WeightUnitConverter.toKg(weight, from: set.unit)
+        StatsService.recordScore(set, isRepsOnly: exercise?.isRepsOnly == true)
     }
 
     /// Best score from completed sets before this workout's day. Calculated once per row.
@@ -1533,15 +1543,213 @@ struct UpdateRoutineCardView: View {
         .modelContainer(for: [Exercise.self, Workout.self, BodyMetric.self, WorkoutExercise.self, WorkoutSet.self, RoutineExercise.self, Routine.self], inMemory: true)
 }
 
-struct WorkoutFinishedBannerView: View {
+// MARK: - Workout Summary Sheet
+
+/// Shown when the user taps Finish Workout (and again from "Finished at"). Celebrates what
+/// went up, never scolds a lighter day, and keeps a notes box for the workout.
+struct WorkoutSummarySheet: View {
+    let workout: Workout
+
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var appState: AppState
+    @State private var summary: WorkoutSummary?
+    @State private var notes: String = ""
+    @FocusState private var notesFocused: Bool
+
+    private var unit: String { appState.weightUnit }
+
+    private var isCurrentWeek: Bool {
+        Calendar.current.isDate(workout.date, equalTo: Date(), toGranularity: .weekOfYear)
+    }
+
     var body: some View {
-        Text("Workout Finished!")
-            .font(.headline)
-            .foregroundColor(.white)
-            .padding()
-            .frame(maxWidth: .infinity)
-            .background(Color.green)
-            .cornerRadius(10)
-            .padding()
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 16) {
+                    header
+
+                    if let summary {
+                        HStack(spacing: 12) {
+                            volumeTile(summary)
+                            recordsTile(summary)
+                        }
+                        celebrationCard(summary)
+                    }
+
+                    notesBox
+                }
+                .padding(20)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .background(Color.primaryBg.ignoresSafeArea())
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                        .foregroundColor(.accentPrimary)
+                }
+            }
+        }
+        .presentationDetents([.large])
+        .presentationBackground(Color.primaryBg)
+        .onAppear {
+            notes = workout.notes ?? ""
+            summary = StatsService.shared.makeWorkoutSummary(for: workout, now: workout.date, modelContext: modelContext)
+        }
+        .onDisappear(perform: saveNotes)
+    }
+
+    // MARK: Sections
+
+    private var header: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "checkmark.seal.fill")
+                .font(.system(size: 44))
+                .foregroundStyle(
+                    LinearGradient(colors: [.accentPrimary, .accentSecondary],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                )
+            Text("Workout finished")
+                .font(.system(size: 24, weight: .bold, design: .rounded))
+                .foregroundColor(.textPrimary)
+            if !workout.name.isEmpty {
+                Text(workout.name)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundColor(.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 8)
+    }
+
+    private func volumeTile(_ summary: WorkoutSummary) -> some View {
+        SummaryTile(
+            value: formatVolume(summary.volumeKg),
+            label: "Volume (\(unit))",
+            detail: routineComparisonText(summary),
+            detailColor: (summary.routineChangePercent ?? 0) > 0 ? .accentSuccess : .textSecondary
+        )
+    }
+
+    private func recordsTile(_ summary: WorkoutSummary) -> some View {
+        SummaryTile(
+            value: "\(summary.newRecords)",
+            label: summary.newRecords == 1 ? "New record" : "New records",
+            detail: summary.completedSets == 1 ? "1 set done" : "\(summary.completedSets) sets done",
+            detailColor: .textSecondary,
+            showsTrophy: summary.newRecords > 0
+        )
+    }
+
+    /// "+8% vs last time" when volume went up. A lighter day just shows last time's number.
+    private func routineComparisonText(_ summary: WorkoutSummary) -> String? {
+        guard let previous = summary.previousRoutineVolumeKg, let change = summary.routineChangePercent else {
+            return nil
+        }
+        if change >= 0.5 {
+            return "+\(Int(change.rounded()))% vs last time"
+        }
+        return "Last time: \(formatVolume(previous))"
+    }
+
+    @ViewBuilder
+    private func celebrationCard(_ summary: WorkoutSummary) -> some View {
+        let weekKg = summary.week.current
+        let comparison = StatsService.shared.weightComparisonPhrase(forKg: weekKg)
+        let monthChange = summary.isMonthAhead ? summary.month.changePercent : nil
+
+        if comparison != nil || monthChange != nil {
+            VStack(alignment: .leading, spacing: 10) {
+                if let comparison {
+                    Text("\(isCurrentWeek ? "This week" : "That week") you moved \(formatVolumeLong(weekKg)) \(unit). That's about the weight of \(comparison).")
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundColor(.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let monthChange {
+                    Label("\(Int(monthChange.rounded()))% more volume this month than at this point last month.",
+                          systemImage: "chart.line.uptrend.xyaxis")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(.accentSuccess)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(Color.secondaryBg)
+            .cornerRadius(16)
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.accentPrimary.opacity(0.25), lineWidth: 1))
+        }
+    }
+
+    private var notesBox: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("NOTES")
+                .font(.sectionHeader)
+                .foregroundColor(.textTertiary)
+            TextField("How did it feel? Anything to remember next time?", text: $notes, axis: .vertical)
+                .lineLimit(3...8)
+                .focused($notesFocused)
+                .font(.bodyFont)
+                .foregroundColor(.textPrimary)
+                .padding(12)
+                .background(Color.tertiaryBg)
+                .cornerRadius(12)
+        }
+    }
+
+    // MARK: Helpers
+
+    private func saveNotes() {
+        let trimmed = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        let newValue: String? = trimmed.isEmpty ? nil : trimmed
+        guard newValue != workout.notes else { return }
+        workout.notes = newValue
+        workout.updatedAt = Date()
+        try? modelContext.save()
+    }
+
+    private func formatVolume(_ kg: Double) -> String {
+        StatsService.shared.formatVolume(WeightUnitConverter.fromKg(kg, to: unit))
+    }
+
+    private func formatVolumeLong(_ kg: Double) -> String {
+        let value = WeightUnitConverter.fromKg(kg, to: unit)
+        return value.formatted(.number.precision(.fractionLength(0)))
+    }
+}
+
+private struct SummaryTile: View {
+    let value: String
+    let label: String
+    let detail: String?
+    let detailColor: Color
+    var showsTrophy: Bool = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text(value)
+                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .foregroundColor(.accentPrimary)
+                if showsTrophy {
+                    PRBadge()
+                }
+            }
+            Text(label)
+                .font(.caption)
+                .foregroundColor(.textSecondary)
+            if let detail {
+                Text(detail)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(detailColor)
+                    .lineLimit(2)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(Color.secondaryBg)
+        .cornerRadius(16)
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.06), lineWidth: 1))
     }
 }
