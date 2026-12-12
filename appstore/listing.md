@@ -10,7 +10,7 @@ This is a draft of everything App Store Connect asks for. Copy each field in as 
 | **Subtitle** (30 max) | `Weight Lifting Workout Tracker` | 30 |
 | **Keywords** (100 max) | `strength,training,overload,1rm,routine,planner,plan,program,exercise,fitness,split,pr,powerlifting` | 98 |
 
-_Draft. Subtitle approved by the owner 2026-11-27. Keywords and copy revised 2026-11-28 after a competitor language check, and approved by the owner 2026-11-28 (relayed by the studio chat: "the rest of the changes look good to go"). On the owner's go-ahead, the studio chat entered the subtitle, keywords, promotional text and description in App Store Connect on 2026-11-28 (version 1.0, en-US) and reported they read back identical to this file. The App Review notes, copyright and screenshots are not entered yet, and nothing has been submitted. Previous versions: subtitle `Private Workout & PR Tracker` (28); keywords `weightlifting,strength,overload,1rm,max,sets,reps,powerlifting,bodybuilding,routine,journal,offline` (99), then on 2026-11-27 `strength,overload,1rm,sets,reps,powerlifting,bodybuilding,routine,planner,journal,training,program` (98). Why: the subtitle carries "workout tracker" and "weight lifting", the words Hevy and Strong lead with (`marketing/brand/app-store-naming-research-2026-11-27.md`). In the keywords, `sets`, `reps` and `journal` were dropped because they are not store search words and no ranking competitor uses them; `bodybuilding` was dropped for space; `plan`, `exercise`, `fitness`, `split` and `pr` were added (JEFIT and Stronger use "plan"; Strong and Gymverse use "exercise log" and "fitness log"). `offline` left when the app gained iCloud sync. `program` and `plan` are keywords only: the app has no prebuilt programs, so visible copy must never claim them._
+_Draft. Subtitle approved by the owner 2026-11-27. Keywords and copy revised 2026-11-28 after a competitor language check, and approved by the owner 2026-11-28 (relayed by the studio chat: "the rest of the changes look good to go"). On the owner's go-ahead, the studio chat entered the subtitle, keywords, promotional text and description in App Store Connect on 2026-11-28 (version 1.0, en-US) and reported they read back identical to this file. The App Review notes, copyright and screenshots were entered later (notes on 2026-12-12). Nothing has been submitted. Previous versions: subtitle `Private Workout & PR Tracker` (28); keywords `weightlifting,strength,overload,1rm,max,sets,reps,powerlifting,bodybuilding,routine,journal,offline` (99), then on 2026-11-27 `strength,overload,1rm,sets,reps,powerlifting,bodybuilding,routine,planner,journal,training,program` (98). Why: the subtitle carries "workout tracker" and "weight lifting", the words Hevy and Strong lead with (`marketing/brand/app-store-naming-research-2026-11-27.md`). In the keywords, `sets`, `reps` and `journal` were dropped because they are not store search words and no ranking competitor uses them; `bodybuilding` was dropped for space; `plan`, `exercise`, `fitness`, `split` and `pr` were added (JEFIT and Stronger use "plan"; Strong and Gymverse use "exercise log" and "fitness log"). `offline` left when the app gained iCloud sync. `program` and `plan` are keywords only: the app has no prebuilt programs, so visible copy must never claim them._
 
 Rules the keywords follow:
 - No word repeats one already in the name or subtitle. Apple indexes those already, so a repeat wastes characters.
@@ -75,11 +75,11 @@ The first release of Progressive Lift. Log your sets, follow your progression, a
 ## App information
 
 - **Primary category:** Health & Fitness
-- **Secondary category:** Sports (optional)
+- **Secondary category:** Productivity (as entered in App Store Connect)
 - **Support URL:** `https://reedrawlings.github.io/fitnotes/` (served from `docs/index.html` by GitHub Pages)
 - **Marketing URL:** optional
 - **Privacy policy URL:** `https://reedrawlings.github.io/fitnotes/privacy.html` (served from `docs/privacy.html`)
-- **Copyright:** `2026 Future Selves` (confirm the name)
+- **Copyright:** `2026 Reed Rawlings` (as entered in App Store Connect)
 
 ## App Privacy (the privacy "nutrition label")
 
@@ -88,20 +88,9 @@ The first release of Progressive Lift. Log your sets, follow your progression, a
 
 ## Age rating questionnaire
 
-Answer **None** or **No** to everything:
-- violence
-- sexual content
-- profanity
-- drugs
-- gambling
-- horror
-- medical or treatment information
-- user-generated content
-- messaging/chat
-- unrestricted web access
-- advertising
+Entered: the result is **9+** (4+ on OS versions earlier than 26).
 
-This should come out as **4+**. The "medical/wellness" question is about medical treatment advice, and a lifting log doesn't give any.
+Apple's questionnaire (updated 2025) has a "Health or Wellness Topics" item. Apple's examples for it include "exercise recommendations", and the app suggests your next weight, so the answer is **Yes**, and that gives 9+. Everything else is **None** or **No**: medical or treatment information, violence, mature themes, sexuality, gambling and other chance-based activities, user-generated content, messaging, social media, shared location, unrestricted web access, advertising, parental controls and age assurance.
 
 ## Export compliance
 
