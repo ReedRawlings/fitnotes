@@ -17,6 +17,15 @@ struct FitNotesApp: App {
     let sharedModelContainer: ModelContainer = {
         let schema = Schema(versionedSchema: FitNotesSchemaV3.self)
 
+        #if DEBUG
+        // One-off: launch a debug build with `-initCloudKitSchema` (Edit Scheme > Run > Arguments)
+        // to create every record type and field in the CloudKit Development environment, then
+        // deploy it to Production in the CloudKit Console. Not compiled into release builds.
+        if ProcessInfo.processInfo.arguments.contains("-initCloudKitSchema") {
+            CloudKitSchemaInitializer.run(models: FitNotesSchemaV3.models)
+        }
+        #endif
+
         // Use a specific URL for the database to make it easier to manage
         let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
         let databaseURL = documentsPath.appendingPathComponent("FitNotes.sqlite")
@@ -188,3 +197,47 @@ enum DatabaseRecovery {
         return movedAny ? folder : nil
     }
 }
+
+#if DEBUG
+/// Pushes the full SwiftData schema to the CloudKit Development environment.
+///
+/// SwiftData only creates the record types and fields that a saved record actually uses, so a
+/// manual test run can miss some (BodyMetric, or a field that was empty on every record). Those
+/// would be missing from the Production schema, and sync would fail for them without an error.
+/// This uses a throwaway store in the temporary folder, so the user's real store is never touched.
+enum CloudKitSchemaInitializer {
+    static func run(models: [any PersistentModel.Type]) {
+        guard let model = NSManagedObjectModel.makeManagedObjectModel(for: models) else {
+            print("CloudKit schema init: could not build the managed object model")
+            return
+        }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("CloudKitSchemaInit.sqlite")
+        let description = NSPersistentStoreDescription(url: url)
+        description.cloudKitContainerOptions = NSPersistentCloudKitContainerOptions(
+            containerIdentifier: CloudSync.containerIdentifier
+        )
+        description.shouldAddStoreAsynchronously = false
+
+        let container = NSPersistentCloudKitContainer(name: "CloudKitSchemaInit", managedObjectModel: model)
+        container.persistentStoreDescriptions = [description]
+        var loadError: Error?
+        container.loadPersistentStores { _, error in loadError = error }
+        if let loadError {
+            print("CloudKit schema init: store failed to load: \(loadError)")
+            return
+        }
+        do {
+            try container.initializeCloudKitSchema()
+            print("CloudKit schema init: done. Check the CloudKit Console (Development), then deploy to Production.")
+        } catch {
+            print("CloudKit schema init failed: \(error)")
+        }
+        for store in container.persistentStoreCoordinator.persistentStores {
+            try? container.persistentStoreCoordinator.remove(store)
+        }
+        for suffix in ["", "-shm", "-wal"] {
+            try? FileManager.default.removeItem(atPath: url.path + suffix)
+        }
+    }
+}
+#endif
