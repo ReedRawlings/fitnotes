@@ -20,7 +20,7 @@ The app is feature-complete for a free v1. It has App Store Connect listing copy
   - `docs/index.html` FAQ: "Does deleting the app delete my workouts? Yes." Synced copies stay in iCloud.
   - Reconcile `appstore/privacy.html` (has a mailto) with `docs/privacy.html`
 - [x] **Recheck screenshots against build 19** (2026-11-27: still match the build; two retakes and two new shots recommended in `appstore/release-checklist.md`). If any copy changed, retake them. Today's 6 shots (home, insights, workout, track, history, plates) don't match the order planned in `listing.md`, which leads with logging, progression/PR and the Live Activity. Decide which order to use.
-- [ ] **App Store Connect (owner):** most forms are done (privacy label, age rating 9+, copyright, price Free, US and UK, review contact, six screenshots; checked 2026-12-12). Still open: App Review notes, attach build 20, then submit. Details: `appstore/release-checklist.md`.
+- [ ] **App Store Connect (owner):** most forms are done (privacy label, age rating 9+, copyright, price Free, US and UK, review contact, six screenshots; checked 2026-12-12). Still open: attach build 20, then submit (review notes entered 2026-12-12). Details: `appstore/release-checklist.md`.
 - [ ] **Renew the Apple Developer membership** before 2026-12-26.
 - [ ] **Merge `release-prep` into `main`** before submitting.
 - [x] **Confirm GitHub Pages is live** (both 200 on 2026-11-27; the support FAQ fix goes live on push) at https://reedrawlings.github.io/fitnotes/ and `/privacy.html`. These are the support and privacy URLs.

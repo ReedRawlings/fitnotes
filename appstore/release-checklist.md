@@ -14,7 +14,7 @@ _Updated 2026-12-12 against build 1.0 (20) on branch `release-prep`, after a rea
 | Price and availability | Done: Free; US and UK only. "Available on Apple silicon Macs" and Apple Vision Pro are on (app not tested there) |
 | App Compliance | DSA: non-trader (fine, the EU is not in availability). Not a regulated medical device |
 | App Review contact | Done. "Sign-in required" is off (correct, the app has no account) |
-| **App Review notes** | **Empty.** Text to paste is in `listing.md` |
+| App Review notes | Done 2026-12-12: the text from `listing.md`, entered on the owner's yes and read back |
 | Screenshots | 6 uploaded (iPhone 6.3"). iPhone Duo screenshots are not required until April 2027 |
 | **Build** | **None attached.** Build 20 is VALID in TestFlight |
 | Release | "Automatically release after App Review" is selected |
@@ -73,7 +73,7 @@ Captions aren't overlaid yet; whether to frame or caption them is the owner's ca
 - [x] Name, subtitle, keywords, promo text and description (entered 2026-11-28).
 - [x] Privacy label "Data Not Collected", age rating 9+, copyright, support and privacy URLs, price Free, US and UK availability, App Review contact.
 - [x] Screenshots: six uploaded. Retakes above are optional.
-- [ ] Enter the App Review notes from `listing.md`.
+- [x] App Review notes from `listing.md` (entered 2026-12-12).
 - [ ] Optional: turn off Mac and Apple Vision Pro availability for 1.0 (Pricing and Availability), because nobody has tested the app there.
 - [x] Old Supabase project deleted (2026-11-29).
 
