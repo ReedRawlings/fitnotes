@@ -6,10 +6,15 @@ import SwiftData
 enum CloudSync {
     static let containerIdentifier = "iCloud.Future-Selves.FitNotes"
     static let enabledKey = "iCloudSyncEnabled"
+    /// Launch argument that keeps the store local. UI tests pass it.
+    static let disableLaunchArgument = "-disableCloudSync"
 
     static var isEnabled: Bool {
         // Unit tests run inside the app; keep the host app's store local so tests never touch iCloud.
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return false }
+        // UI tests launch the app as a separate process, without the variable above. Those test
+        // builds are often unsigned (no iCloud entitlement), and CloudKit then traps at launch.
+        if ProcessInfo.processInfo.arguments.contains(disableLaunchArgument) { return false }
         return UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true
     }
 }
