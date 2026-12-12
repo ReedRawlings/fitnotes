@@ -19,6 +19,9 @@ final class FitNotesUITestsLaunchTests: XCTestCase {
 
     func testLaunch() throws {
         let app = XCUIApplication()
+        // Keep the store local: UI-test builds are often unsigned, and CloudKit traps without
+        // the iCloud entitlement.
+        app.launchArguments.append("-disableCloudSync")
         app.launch()
 
         // Insert steps here to perform after app launch but before taking a screenshot,
