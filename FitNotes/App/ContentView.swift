@@ -44,7 +44,6 @@ public class AppState: ObservableObject {
     /// driven by `selectedExercise`'s publish, and this value is read when the sheet resolves
     /// its workout, so publishing it would only cause redundant invalidation.
     var selectedExerciseDate: Date?
-    @Published var showWorkoutFinishedBanner: Bool = false
     private var _activeWorkout: ActiveWorkoutState?
     @Published var selectedTab: Int = 0
     @Published var weightUnit: String = "kg" // Global unit preference for set history display
@@ -718,6 +717,23 @@ struct DayDetailSheet: View {
                                 .stroke(Color.white.opacity(0.06), lineWidth: 1)
                         )
 
+                        // Notes written on the Finish Workout summary
+                        if let notes = workout.notes, !notes.isEmpty {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Notes")
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .foregroundColor(.textSecondary)
+                                Text(notes)
+                                    .font(.bodyFont)
+                                    .foregroundColor(.textPrimary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(16)
+                            .background(Color.secondaryBg)
+                            .cornerRadius(16)
+                        }
+
                         // Exercise List
                         VStack(alignment: .leading, spacing: 12) {
                             Text("Exercises")
@@ -814,54 +830,33 @@ struct DayDetailSheet: View {
 }
 
 // MARK: - Stats Header Component
+/// Home stats in a 2×2 grid: streak (with weekly-workout goal progress), volume this week,
+/// new records this month and days since the last workout.
 struct StatsHeaderView: View {
     let weeksActive: Int
-    let totalVolume: String
+    /// "2 of 3 this week", when the user has a weekly-workouts goal.
+    var weeklyGoalText: String? = nil
+    var weeklyGoalMet: Bool = false
+    let weekVolume: String
     var volumeUnit: String = "kg"
+    /// Percent change against last week at the same point; nil when last week had none.
+    var weekVolumeChange: Double? = nil
+    let recordsThisMonth: Int
     let daysSinceLastLift: String
 
     var body: some View {
-        HStack(spacing: 12) {
-            // Weeks Active
-            VStack(alignment: .leading, spacing: 4) {
-                Text("\(weeksActive)")
-                    .font(.system(size: 24, weight: .bold, design: .rounded))
-                    .foregroundColor(.accentPrimary)
-                Text("Weeks Active")
-                    .font(.caption)
-                    .foregroundColor(.textSecondary)
+        VStack(spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                StatCell(value: "\(weeksActive)", label: "Weeks Active",
+                         detail: weeklyGoalText, detailColor: weeklyGoalMet ? .accentSuccess : .textSecondary)
+                StatCell(value: weekVolume, label: "Volume this week (\(volumeUnit))",
+                         detail: weekVolumeChangeText, detailColor: (weekVolumeChange ?? 0) > 0 ? .accentSuccess : .textSecondary)
             }
-            .frame(maxWidth: .infinity)
-
-            Divider()
-                .frame(height: 40)
-                .overlay(Color.white.opacity(0.1))
-
-            // Total Volume
-            VStack(alignment: .leading, spacing: 4) {
-                Text(totalVolume)
-                    .font(.system(size: 24, weight: .bold, design: .rounded))
-                    .foregroundColor(.accentPrimary)
-                Text("Volume (\(volumeUnit))")
-                    .font(.caption)
-                    .foregroundColor(.textSecondary)
+            Divider().overlay(Color.white.opacity(0.1))
+            HStack(alignment: .top, spacing: 12) {
+                StatCell(value: "\(recordsThisMonth)", label: "New records this month")
+                StatCell(value: daysSinceLastLift, label: "Last Workout")
             }
-            .frame(maxWidth: .infinity)
-
-            Divider()
-                .frame(height: 40)
-                .overlay(Color.white.opacity(0.1))
-
-            // Days Since Last Lift
-            VStack(alignment: .leading, spacing: 4) {
-                Text(daysSinceLastLift)
-                    .font(.system(size: 24, weight: .bold, design: .rounded))
-                    .foregroundColor(.accentPrimary)
-                Text("Last Workout")
-                    .font(.caption)
-                    .foregroundColor(.textSecondary)
-            }
-            .frame(maxWidth: .infinity)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 16)
@@ -871,6 +866,37 @@ struct StatsHeaderView: View {
             RoundedRectangle(cornerRadius: 16)
                 .stroke(Color.white.opacity(0.06), lineWidth: 1)
         )
+    }
+
+    /// "+12% vs last week" / "-5% vs last week", compared with last week at the same point.
+    private var weekVolumeChangeText: String? {
+        guard let change = weekVolumeChange else { return nil }
+        let rounded = Int(change.rounded())
+        return rounded > 0 ? "+\(rounded)% vs last week" : "\(rounded)% vs last week"
+    }
+}
+
+private struct StatCell: View {
+    let value: String
+    let label: String
+    var detail: String? = nil
+    var detailColor: Color = .textSecondary
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(value)
+                .font(.system(size: 24, weight: .bold, design: .rounded))
+                .foregroundColor(.accentPrimary)
+            Text(label)
+                .font(.caption)
+                .foregroundColor(.textSecondary)
+            if let detail {
+                Text(detail)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(detailColor)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -889,7 +915,9 @@ struct HomeView: View {
     // changes instead of on every body evaluation (HomeView stays mounted in the TabView
     // and re-renders on every AppState publish).
     @State private var weeksActive: Int = 0
-    @State private var totalVolumeFormatted: String = "0"
+    @State private var weekVolumeFormatted: String = "0"
+    @State private var weekVolumeChange: Double?
+    @State private var recordsThisMonth: Int = 0
     @State private var daysSinceLastLiftText: String = "Never"
     @State private var goalProgress: [InsightsService.GoalProgress] = []
     @State private var scheduledRoutineToday: Routine? // Raw scheduled routine from DB
@@ -910,6 +938,11 @@ struct HomeView: View {
         return routine
     }
 
+    /// Progress on the weekly-workouts goal, shown under the streak.
+    private var weeklyWorkoutsGoal: InsightsService.GoalProgress? {
+        goalProgress.first { $0.goal.goalType == .weeklyWorkouts }
+    }
+
     /// Recomputes all Home stats. Workouts and sets are fetched here (scoped fetches)
     /// rather than held as unfiltered @Query arrays that re-fetch on every model change.
     private func refreshHomeStats() {
@@ -917,16 +950,23 @@ struct HomeView: View {
         weeksActive = StatsService.shared.getWeeksActiveStreak(workouts: workouts)
         daysSinceLastLiftText = StatsService.shared.getDaysSinceLastLift(workouts: workouts)
 
-        // Total volume is an all-time stat, but only completed sets contribute,
-        // so restrict the fetch to those.
-        let completedSets = (try? modelContext.fetch(
-            FetchDescriptor<WorkoutSet>(predicate: #Predicate<WorkoutSet> { $0.isCompleted })
+        // Volume this week vs last week at the same point: only sets since last week are needed.
+        let now = Date()
+        let since = StatsService.shared.previousPeriodStart(.weekOfYear, now: now)
+        let recentSets = (try? modelContext.fetch(
+            FetchDescriptor<WorkoutSet>(predicate: #Predicate<WorkoutSet> { $0.isCompleted && $0.date >= since })
         )) ?? []
-        // getTotalVolume is in kg; show it in the user's unit
-        let unit = appState.weightUnit
-        totalVolumeFormatted = StatsService.shared.formatVolume(
-            WeightUnitConverter.fromKg(StatsService.shared.getTotalVolume(allSets: completedSets), to: unit)
+        let weekVolume = StatsService.shared.periodToDateVolume(sets: recentSets, period: .weekOfYear, now: now)
+        // Volumes are in kg; show them in the user's unit
+        weekVolumeFormatted = StatsService.shared.formatVolume(
+            WeightUnitConverter.fromKg(weekVolume.current, to: appState.weightUnit)
         )
+        weekVolumeChange = weekVolume.changePercent
+
+        // getPRCount's window is the last N days including today, so N = day of the month
+        // covers this calendar month.
+        let dayOfMonth = Calendar.current.component(.day, from: now)
+        recordsThisMonth = InsightsService.shared.getPRCount(days: dayOfMonth, modelContext: modelContext)
 
         goalProgress = InsightsService.shared.getGoalProgress(goals: activeGoals, modelContext: modelContext)
         scheduledRoutineToday = RoutineService.shared.getScheduledRoutine(for: Date(), modelContext: modelContext)
@@ -982,8 +1022,12 @@ struct HomeView: View {
                             // Stats header
                             StatsHeaderView(
                                 weeksActive: weeksActive,
-                                totalVolume: totalVolumeFormatted,
+                                weeklyGoalText: weeklyWorkoutsGoal.map { "\($0.displayCurrentValue) of \($0.displayTargetValue) this week" },
+                                weeklyGoalMet: weeklyWorkoutsGoal?.isAchieved ?? false,
+                                weekVolume: weekVolumeFormatted,
                                 volumeUnit: appState.weightUnit,
+                                weekVolumeChange: weekVolumeChange,
+                                recordsThisMonth: recordsThisMonth,
                                 daysSinceLastLift: daysSinceLastLiftText
                             )
                             .padding(.horizontal, 20)
@@ -1070,7 +1114,7 @@ struct HomeView: View {
             refreshHomeStats()
         }
         .onChange(of: appState.weightUnit) { _, _ in
-            // Total volume is shown in the preferred unit
+            // Weekly volume is shown in the preferred unit
             refreshHomeStats()
         }
     }

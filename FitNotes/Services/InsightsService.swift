@@ -1094,28 +1094,11 @@ public final class InsightsService {
                 }
             }
 
-            // Calculate current weekly streak (consecutive weeks with workouts, starting from this week)
-            var currentStreak = 0
-            var currentWeekInterval = calendar.dateInterval(of: .weekOfYear, for: today)
-            var foundWorkoutInWeek = true
-
-            while let week = currentWeekInterval, foundWorkoutInWeek {
-                let weekStart = week.start
-                let weekEnd = week.end
-
-                let hasWorkoutThisWeek = workoutDates.contains { $0 >= weekStart && $0 < weekEnd }
-                foundWorkoutInWeek = hasWorkoutThisWeek
-
-                if hasWorkoutThisWeek {
-                    currentStreak += 1
-
-                    if let previousWeekAnchor = calendar.date(byAdding: .day, value: -7, to: weekStart) {
-                        currentWeekInterval = calendar.dateInterval(of: .weekOfYear, for: previousWeekAnchor)
-                    } else {
-                        break
-                    }
-                }
-            }
+            // Current weekly streak. Same rule as Home's Weeks Active: an empty current week
+            // doesn't break it (that is what isAtRisk flags), so counting starts from last week.
+            let currentStreak = StatsService.shared.weeksActiveStreak(
+                workoutDates: Array(workoutDates), now: today, calendar: calendar
+            )
 
             // Calculate best weekly streak ever
             let sortedWeekStarts = activeWeekStarts.sorted()

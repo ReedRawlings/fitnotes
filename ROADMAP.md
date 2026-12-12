@@ -1,16 +1,16 @@
 # Progressive Lift (FitNotes repo): Roadmap
 
-_Last reviewed 2026-11-26, at commit `0f7fc90` (build 1.0 (19)). Facts come from the repo. Nothing was built or run for this review._
+_Last reviewed 2026-11-26, at commit `0f7fc90` (build 1.0 (19)). Release blockers updated 2026-12-12 (build 20)._
 
 ## Status
 
-The app is feature-complete for a free v1. It has App Store Connect listing copy, an icon, privacy manifests, hosted support and privacy pages, and 6.9"/6.3" screenshots, and build 17 was bumped "for TestFlight upload". Whether it was uploaded is unknown; confirm with the owner. The big risk is iCloud sync via CloudKit (schema V3 plus a deduplicator), which landed this morning in build 19. It hasn't been proven on two real devices, and its CloudKit schema hasn't been deployed to Production. A Supabase secret key also sits in the public repo's history and must be revoked.
+The app is feature-complete for a free v1. It has App Store Connect listing copy, an icon, privacy manifests, hosted support and privacy pages, and 6.9"/6.3" screenshots, and build 17 was bumped "for TestFlight upload". Whether it was uploaded is unknown; confirm with the owner. The big risk is iCloud sync via CloudKit (schema V3 plus a deduplicator), which landed this morning in build 19. It hasn't been proven on two real devices, and its CloudKit schema hasn't been deployed to Production. An old Supabase secret key sits in the public repo's history; its project was deleted on 2026-11-29, so the key is dead.
 
 **Ship-readiness: ~80%.** The code and assets are largely done. What's left is mostly verification and console work.
 
 ## Blockers to first App Store release
 
-- [ ] **Revoke the leaked Supabase secret key.** It sits in public GitHub history (commits `fb7b1a6`/`21346dd`). Rotate or delete it in the Supabase dashboard, or delete the project, since the app no longer uses Supabase. This is an owner action. Rewriting history is optional; revoking the key is not.
+- [x] **Revoke the leaked Supabase secret key.** The Supabase project it belonged to was deleted on 2026-11-29, so the key in public GitHub history (commits `fb7b1a6`/`21346dd`) no longer works. Rewriting history is optional.
 - [ ] **Test CloudKit sync on real hardware.** Install build 19 from TestFlight on 2 devices with the same Apple Account. Check first-launch dedup of the exercise library, same-day workouts, and edits and deletes on both sides. Check a device that's signed out of iCloud. Also upgrade over a TestFlight 17 or 18 install (if one exists) to exercise the V2 to V3 migration on a real store.
 - [ ] **Deploy the CloudKit schema to Production** in the CloudKit Console for `iCloud.Future-Selves.FitNotes`. Do this after a dev build has created every record type, and before the App Store build is reviewed. Without it, production sync fails silently.
 - [x] **Fix copy that contradicts iCloud sync** (done 2026-11-27 in the working tree, not committed; see `appstore/release-checklist.md`):
@@ -20,15 +20,11 @@ The app is feature-complete for a free v1. It has App Store Connect listing copy
   - `docs/index.html` FAQ: "Does deleting the app delete my workouts? Yes." Synced copies stay in iCloud.
   - Reconcile `appstore/privacy.html` (has a mailto) with `docs/privacy.html`
 - [x] **Recheck screenshots against build 19** (2026-11-27: still match the build; two retakes and two new shots recommended in `appstore/release-checklist.md`). If any copy changed, retake them. Today's 6 shots (home, insights, workout, track, history, plates) don't match the order planned in `listing.md`, which leads with logging, progression/PR and the Live Activity. Decide which order to use.
-- [ ] **App Store Connect setup (owner):**
-  - Create the app record with bundle `Future-Selves.FitNotes`
-  - Privacy label: "Data Not Collected". This holds because iCloud private-DB data isn't collected by the developer.
-  - Age rating questionnaire, aiming for 4+
-  - Copyright name
-  - EU DSA trader status, or exclude EU storefronts
-  - Confirm that the name "Progressive Lift: Gym Log" is available
+- [ ] **App Store Connect (owner):** most forms are done (privacy label, age rating 9+, copyright, price Free, US and UK, review contact, six screenshots; checked 2026-12-12). Still open: attach build 20, then submit (review notes entered 2026-12-12). Details: `appstore/release-checklist.md`.
+- [ ] **Renew the Apple Developer membership** before 2026-12-26.
+- [ ] **Merge `release-prep` into `main`** before submitting.
 - [x] **Confirm GitHub Pages is live** (both 200 on 2026-11-27; the support FAQ fix goes live on push) at https://reedrawlings.github.io/fitnotes/ and `/privacy.html`. These are the support and privacy URLs.
-- [ ] **Do a final upload with build ≥ 20** through fastlane. `fastlane/` added 2026-11-27 (`fastlane check`, `fastlane upload`), not yet run.
+- [x] **Upload build 20.** Uploaded 2026-12-01 and processed; not yet attached to version 1.0. How it was signed and uploaded is in `appstore/release-checklist.md`.
 
 Already done (verified in the repo):
 - 1024×1024 app icon with no alpha channel
@@ -41,6 +37,10 @@ Already done (verified in the repo):
 There's no paywall, so no subscription disclosure is needed. Crash risk is low: the only `fatalError` comes after store recovery has already failed.
 
 ## Next version (1.1, small and shippable)
+
+In review (branch `claude/progressive-lift-1.1-home-finish`, not merged, not built yet): Home stats fixes and new stats (Weeks Active no longer drops to 0 early in the week, Last Workout skips empty workouts, Volume this week with change, New records this month, weekly-workout goal progress) and a Finish Workout summary sheet with notes. See the PR for details.
+
+Still to do:
 
 1. **iCloud sync toggle and status row** in Settings → Preferences. `CloudSync.enabledKey` exists, but no UI sets it. Show "Syncing with iCloud" or "iCloud unavailable".
 2. **Missed-day handling** for scheduled routines. A `TODO` is at `ContentView.swift:948`: offer to shift the schedule when days are missed.
@@ -81,4 +81,4 @@ There's no paywall, so no subscription disclosure is needed. Crash risk is low: 
 - **Guideline 4.2 (minimum functionality) and 4.3 (spam):** low. The app is substantial. Keep "FitNotes" out of the store name; whether that name conflicts is unverified.
 - **Third-party names and quotes:** onboarding once quoted Greg Doucette (Dec 2025). No such string exists in the current code; re-check before submitting if onboarding copy changes.
 - **CloudKit data integrity:** the deduplicator deletes records it thinks are duplicates. A bug here could lose user data across all devices. This is the highest product risk, so test it before release.
-- **Security:** the leaked Supabase secret key is in a public repo. This is a reputational and data risk until it's revoked, though it isn't an App Review issue.
+- **Security:** the leaked Supabase secret key is still readable in the public repo's history, but its project is deleted and the key is dead.

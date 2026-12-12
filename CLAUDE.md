@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 |---|---|
 | Display name | `Progressive Lift` (`INFOPLIST_KEY_CFBundleDisplayName`, `AppInfo.displayName`). Planned App Store name: `Progressive Lift: Gym Log` (`appstore/listing.md`) |
 | Bundle ID | `Future-Selves.FitNotes`. Widget: `Future-Selves.FitNotes.RestTimerWidget` |
-| Version / build | `MARKETING_VERSION = 1.0`, `CURRENT_PROJECT_VERSION = 19` (all 8 build configs must match; bump every config) |
+| Version / build | `MARKETING_VERSION = 1.0`, `CURRENT_PROJECT_VERSION = 20` (all 8 build configs must match; bump every config) |
 | Min iOS | 17.0. iPhone only (`TARGETED_DEVICE_FAMILY = 1`), portrait only |
 | Team | `6N75SAQ2KX`, automatic signing. Copyright "Future Selves" |
 | iCloud container | `iCloud.Future-Selves.FitNotes` (CloudKit, private DB) |
@@ -21,7 +21,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | Category | Health & Fitness (`LSApplicationCategoryType`) |
 | Encryption | `ITSAppUsesNonExemptEncryption = NO` |
 | Support / privacy URLs | https://reedrawlings.github.io/fitnotes/ and `/privacy.html` (from `docs/`, GitHub Pages) |
-| App Store Connect record / Apple ID | "Progressive Lift: Gym Log", Apple ID 6754669063, version 1.0 in Prepare for Submission; builds 17 to 19 in TestFlight |
+| App Store Connect record / Apple ID | "Progressive Lift: Gym Log", Apple ID 6754669063, version 1.0 in Prepare for Submission; builds 17 to 20 in TestFlight |
 
 ## Repo layout
 
@@ -108,6 +108,9 @@ ContentView (TabView)
 ### Real-Time Persistence
 Sets save immediately on every change via `persistCurrentSets()`. No manual save button for internal data—this ensures data survives app backgrounding. `ExerciseService.saveSets` diffs sets in place (stable UUIDs, one save, preserved notes/duration/distance)—do NOT revert it to delete-and-reinsert.
 
+### Home Stats (1.1)
+`StatsHeaderView` is a 2×2 grid: Weeks Active (plus "N of M this week" when a weekly-workouts goal exists), Volume this week with the change against last week at the same point (`StatsService.periodToDateVolume`, not the full previous week), New records this month (`InsightsService.getPRCount` with `days` = day of month) and Last Workout. Weeks Active and Last Workout ignore workouts with no exercises, and an empty current week doesn't reset the streak (counting starts from last week). Insights' streak uses the same `StatsService.weeksActiveStreak`.
+
 ### Derived Stats Stay Out of `body`
 HomeView, InsightsView, and PreferencesView cache expensive aggregations (volume, PRs, streaks) in `@State`, refreshed on appear/tab-switch/period-change. Computing them in `body` or computed properties re-runs full-history fetches on every AppState publish (i.e., every tap) and was the cause of app-wide tap latency. Keep `@Query` properties predicate-filtered—never fetch whole tables.
 
@@ -133,7 +136,7 @@ HomeView, InsightsView, and PreferencesView cache expensive aggregations (volume
 `WorkoutExercise`/`RoutineExercise.supersetGroupId`: ADJACENT exercises (by `order`) sharing an id form a superset. All grouping logic lives in `SupersetLayout` (`Models/Superset.swift`, unit-tested); never compare group ids directly in views. The link button on a row toggles "superset with the next exercise". In TrackTabView, checking a set mid-round skips the rest timer and opens the next member; the last member starts the rest and goes back to the first member with sets left. Links are copied routine ↔ workout.
 
 ### Finishing a Workout
-Workouts are only finished by the user tapping Finish Workout in WorkoutView, which sets `Workout.finishedAt` (and asks first if sets are unchecked). Checking the last set never finishes a workout: TrackTabView opens the next exercise with sets left (below first, then wrapping to earlier ones), or returns to the workout list when everything is checked.
+Workouts are only finished by the user tapping Finish Workout in WorkoutView, which sets `Workout.finishedAt` (and asks first if sets are unchecked) and opens `WorkoutSummarySheet` (in `DailyRoutineView.swift`, from 1.1; it replaced the 3-second "Workout Finished!" banner). The sheet shows volume against the last session of the same routine (`routineTemplateId`), the count of exercises with a new record (same rule as the in-workout trophy, `StatsService.recordScore`/`isNewRecord`), a "this week you moved X, about the weight of Y" line (`StatsService.weightComparisons`), a month-to-date line shown only when this month is ahead of last month at the same date, and a notes box saved to `Workout.notes`. Tapping "Finished at" reopens it; notes also show in the Home calendar's day sheet. The review prompt runs when the sheet closes after a Finish. Checking the last set never finishes a workout: TrackTabView opens the next exercise with sets left (below first, then wrapping to earlier ones), or returns to the workout list when everything is checked.
 
 ### Reordering
 Uses cached arrays for immediate UI updates. Commits to database only on view disappear.
@@ -172,7 +175,7 @@ All numeric data uses monospaced fonts. Primary actions use coral-orange gradien
 ## Gotchas
 
 - **Naming:** the user-facing name is "Progressive Lift". Never add "FitNotes" to user-visible strings. "FitNotes" is also the name of an established third-party workout log (not verified here), so it can't be the store name.
-- **Secrets:** git history (commits `fb7b1a6`/`21346dd`, 2025-12-26, until `207dc0a`) contains a Supabase project URL and an `sb_secret_` key in `FitNotes/Config/Secrets.swift`. The GitHub repo is **public**. The key must be revoked in Supabase (owner action). Never re-add secrets: `Secrets.swift` and `*.xcconfig` are gitignored.
+- **Secrets:** git history (commits `fb7b1a6`/`21346dd`, 2025-12-26, until `207dc0a`) contains a Supabase project URL and an `sb_secret_` key in `FitNotes/Config/Secrets.swift`. The GitHub repo is **public**. That Supabase project was deleted on 2026-11-29, so the key is dead. Never re-add secrets: `Secrets.swift` and `*.xcconfig` are gitignored.
 - **CloudKit sync is on by default** (`CloudSync.isEnabled` reads UserDefaults `iCloudSyncEnabled`, default true). No UI sets that key yet. Turning it off would need a relaunch.
 - `aps-environment` is `development` in the entitlements. Automatic signing switches it to production on App Store export. Don't hand-edit it.
 - `.DS_Store` and `xcuserdata/` files are tracked in git despite `.gitignore`, so they show up as modified constantly. Don't commit them.

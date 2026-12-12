@@ -1,17 +1,35 @@
 # Progressive Lift 1.0: what's left before submitting
 
-_Written 2026-11-27 against build 1.0 (19), commit `0f7fc90`. The owner sets the order and dates._
+_Updated 2026-12-12 against build 1.0 (20) on branch `release-prep`, after a read-only check of App Store Connect in the owner's browser. The owner sets the order and dates._
 
-## Done in the working tree (not committed)
+## State of App Store Connect (read 2026-12-12)
 
-- Copy that contradicted iCloud sync: promo text, description privacy lines, App Review notes and the `offline` keyword in `listing.md`; the "no server" answer and the delete-the-app answer in `docs/index.html`. `appstore/privacy.html` is now an exact copy of `docs/privacy.html` (it had a mailto link instead of the support link).
-- Listing: subtitle, keywords and copy in `listing.md`, approved by the owner (2026-11-27 and 2026-11-28) and entered in App Store Connect on 2026-11-28 (see the note there).
-- fastlane: `fastlane/Appfile`, `fastlane/Fastfile`, `Gemfile`. `fastlane check` tests the API key and compares build numbers; `fastlane upload` archives Release and uploads to TestFlight. The key is read from `~/.wellness-studio/asc.json` at run time; `*.p8` is now in `.gitignore`.
-- Support and privacy pages are live (both HTTP 200 on 2026-11-27). The live privacy page already describes iCloud. The live support page still has the old "Yes" answer to "Does deleting the app delete my workouts?" until the repo is pushed.
+| Item | State |
+|---|---|
+| Name, subtitle, keywords, promo text, description, support URL | Done, match `listing.md` |
+| Copyright | `2026 Reed Rawlings` (the in-app copyright line says "Future Selves"; both are fine) |
+| Categories | Health & Fitness, secondary Productivity |
+| Age rating | Done: 9+ (Health or Wellness Topics, because the app suggests weights). 4+ on OS versions earlier than 26 |
+| App Privacy | Done: Data Not Collected, privacy policy URL set |
+| Price and availability | Done: Free; US and UK only. "Available on Apple silicon Macs" and Apple Vision Pro are on (app not tested there) |
+| App Compliance | DSA: non-trader (fine, the EU is not in availability). Not a regulated medical device |
+| App Review contact | Done. "Sign-in required" is off (correct, the app has no account) |
+| App Review notes | Done 2026-12-12: the text from `listing.md`, entered on the owner's yes and read back |
+| Screenshots | 6 uploaded (iPhone 6.3"). iPhone Duo screenshots are not required until April 2027 |
+| **Build** | **None attached.** Build 20 is VALID in TestFlight |
+| Release | "Automatically release after App Review" is selected |
+| Accessibility labels | Not filled in. Optional |
+| Apple Developer membership | **Expires 2026-12-26.** Renew before you submit, or the app cannot go live |
 
-## Screenshots: verdict
+## Done in the repo
 
-Build 19 changed only Settings → About and the privacy screen, and none of the six shots shows those, so nothing is out of date with the build. They don't follow the order planned in `listing.md`, though, and three planned shots don't exist (progression suggestion, rest-timer Live Activity, routines).
+- Copy that contradicted iCloud sync is fixed (listing, support FAQ, review notes); support and privacy pages are live.
+- fastlane: `fastlane check` and `fastlane upload`. The upload lane now exports with the Apple account signed in to Xcode, the same way build 20 was made (2026-12-01), so it can run end to end.
+- Build number 20 in all eight build configs.
+
+## Screenshots: optional retakes
+
+Six shots are uploaded in App Store Connect (iPhone 6.3" slot, the only iPhone size it asks for now), so screenshots do not block submission. What follows is optional polish. Build 19 changed only Settings → About and the privacy screen, and none of the six shots shows those, so nothing is out of date with the build. They don't follow the order planned in `listing.md`, though, and three planned shots don't exist (progression suggestion, rest-timer Live Activity, routines).
 
 | Shot | Keep? | Why |
 |---|---|---|
@@ -51,18 +69,21 @@ Captions aren't overlaid yet; whether to frame or caption them is the owner's ca
 - [ ] A device signed out of iCloud: the app works normally and logs workouts (the review notes now say the app works without iCloud; this test proves it).
 - [ ] Upgrade over build 17 or 18 with existing workouts: after installing the new build, every workout, routine and PR is still there.
 
-### 4. App Store Connect (only you can fill these in)
-- [x] Name, subtitle, keywords, promo text and description: approved, and entered by the studio chat on 2026-11-28 (version 1.0, en-US).
-- [ ] Enter the App Review notes from `listing.md`.
-- [ ] Privacy label: "Data Not Collected" (iCloud private-database data isn't collected by the developer).
-- [ ] Age rating questionnaire: all None/No, aiming for 4+.
-- [ ] Copyright: `2026 Future Selves` (confirm the name).
-- [ ] EU Digital Services Act trader status, or exclude EU storefronts.
-- [ ] Support URL and privacy policy URL as in `listing.md`.
-- [ ] Screenshots, in the order you choose.
-- [ ] Confirm the old Supabase project is deleted (studio `INBOX.md` item 0).
+### 4. App Store Connect
+- [x] Name, subtitle, keywords, promo text and description (entered 2026-11-28).
+- [x] Privacy label "Data Not Collected", age rating 9+, copyright, support and privacy URLs, price Free, US and UK availability, App Review contact.
+- [x] Screenshots: six uploaded. Retakes above are optional.
+- [x] App Review notes from `listing.md` (entered 2026-12-12).
+- [ ] Optional: turn off Mac and Apple Vision Pro availability for 1.0 (Pricing and Availability), because nobody has tested the app there.
+- [x] Old Supabase project deleted (2026-11-29).
 
-### 5. Upload (once 1 to 3 pass)
-- [ ] Install fastlane (`brew install fastlane`, or `bundle install` with a newer Ruby than the system 2.6).
-- [ ] Bump `CURRENT_PROJECT_VERSION` to 20 in all eight build configs and commit.
-- [ ] `fastlane check`, then `fastlane upload` from `apps/fitnotes`.
+### 5. Upload
+- [x] fastlane installed with Homebrew (2026-12-01).
+- [x] `CURRENT_PROJECT_VERSION` is 20 in all eight build configs, committed (`0c170af`). Unit tests pass.
+- [x] Build 20 uploaded 2026-12-01 and processed (VALID in App Store Connect). `fastlane upload` archived it but could not sign the export: the App Manager API key can't use the cloud-managed distribution certificate. What worked: `xcodebuild -exportArchive -allowProvisioningUpdates` with the Apple account signed in to Xcode, then `xcrun altool --upload-app` with the API key. The lane needs the same change before it can be used end to end.
+- [ ] Attach build 20 (or later) to version 1.0 once the sync tests pass.
+
+### 6. Submit
+- [ ] Renew the Apple Developer membership (expires 2026-12-26).
+- [ ] Merge `release-prep` into `main`.
+- [ ] Click Add for Review, then Submit for Review.
