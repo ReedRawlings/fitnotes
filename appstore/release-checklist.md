@@ -52,7 +52,7 @@ Captions aren't overlaid yet; whether to frame or caption them is the owner's ca
 
 ## Owner checklist
 
-### 1. Debug build on your iPhone (creates the CloudKit Development schema)
+### 1. Debug build on your iPhone (creates the CloudKit Development schema). Done 2026-12-12 with `-initCloudKitSchema`; all 9 record types incl. BodyMetric
 - [ ] Your iPhone is signed in to iCloud, with iCloud Drive on.
 - [ ] Open `FitNotes.xcodeproj`, scheme FitNotes, Debug, run on the phone. (Demo data only seeds in the Simulator, so the phone starts empty.)
 - [ ] Use every kind of record: finish onboarding; add a custom exercise; start a workout and log and check sets (with a note, RPE and a superset link); finish it; create and schedule a routine; add a goal; change a preference (units).
@@ -60,7 +60,7 @@ Captions aren't overlaid yet; whether to frame or caption them is the owner's ca
 - Note: `BodyMetric` is in the schema, but nothing in the app creates one, so its record type won't appear this way. Fields that were empty on every saved record may also be missing. A one-off DEBUG call to the CloudKit schema initializer would create all of them; ask for it before step 2 if you want it.
 
 ### 2. Deploy the schema to Production
-- [ ] CloudKit Console → container `iCloud.Future-Selves.FitNotes` → Deploy Schema Changes → Production. Without this, TestFlight and App Store builds don't sync, and they don't show an error.
+- [x] CloudKit Console → container `iCloud.Future-Selves.FitNotes` → Deploy Schema Changes → Production. Done 2026-12-12. Without this, TestFlight and App Store builds don't sync, and they don't show an error.
 
 ### 3. Sync test (after a new build ≥ 20 is uploaded; builds 17 to 19 predate the deploy and can be reused, but a fresh one is cleaner)
 - [ ] Two devices, same Apple Account, install from TestFlight. On the first launch of the second device, the built-in exercise library shows once, not twice.

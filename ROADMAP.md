@@ -4,7 +4,7 @@ _Last reviewed 2026-11-26, at commit `0f7fc90` (build 1.0 (19)). Release blocker
 
 ## Status
 
-The app is feature-complete for a free v1. It has App Store Connect listing copy, an icon, privacy manifests, hosted support and privacy pages, and 6.9"/6.3" screenshots, and build 17 was bumped "for TestFlight upload". Whether it was uploaded is unknown; confirm with the owner. The big risk is iCloud sync via CloudKit (schema V3 plus a deduplicator), which landed this morning in build 19. It hasn't been proven on two real devices, and its CloudKit schema hasn't been deployed to Production. An old Supabase secret key sits in the public repo's history; its project was deleted on 2026-11-29, so the key is dead.
+The app is feature-complete for a free v1. It has App Store Connect listing copy, an icon, privacy manifests, hosted support and privacy pages, and 6.9"/6.3" screenshots, and build 17 was bumped "for TestFlight upload". Whether it was uploaded is unknown; confirm with the owner. The big risk is iCloud sync via CloudKit (schema V3 plus a deduplicator), which landed this morning in build 19. It hasn't been proven on two real devices, and its CloudKit schema was deployed to Production on 2026-12-12. An old Supabase secret key sits in the public repo's history; its project was deleted on 2026-11-29, so the key is dead.
 
 **Ship-readiness: ~80%.** The code and assets are largely done. What's left is mostly verification and console work.
 
@@ -12,7 +12,7 @@ The app is feature-complete for a free v1. It has App Store Connect listing copy
 
 - [x] **Revoke the leaked Supabase secret key.** The Supabase project it belonged to was deleted on 2026-11-29, so the key in public GitHub history (commits `fb7b1a6`/`21346dd`) no longer works. Rewriting history is optional.
 - [ ] **Test CloudKit sync on real hardware.** Install build 19 from TestFlight on 2 devices with the same Apple Account. Check first-launch dedup of the exercise library, same-day workouts, and edits and deletes on both sides. Check a device that's signed out of iCloud. Also upgrade over a TestFlight 17 or 18 install (if one exists) to exercise the V2 to V3 migration on a real store.
-- [ ] **Deploy the CloudKit schema to Production** in the CloudKit Console for `iCloud.Future-Selves.FitNotes`. Do this after a dev build has created every record type, and before the App Store build is reviewed. Without it, production sync fails silently.
+- [x] **Deploy the CloudKit schema to Production** (done 2026-12-12, all 9 `CD_` record types) in the CloudKit Console for `iCloud.Future-Selves.FitNotes`. Do this after a dev build has created every record type, and before the App Store build is reviewed. Without it, production sync fails silently.
 - [x] **Fix copy that contradicts iCloud sync** (done 2026-11-27 in the working tree, not committed; see `appstore/release-checklist.md`):
   - `appstore/listing.md` promo text: "Your workouts stay on your iPhone"
   - Review notes: "fully offline… there is no server"
