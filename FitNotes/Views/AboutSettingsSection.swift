@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import SwiftData
 import UIKit
 
@@ -10,12 +11,40 @@ struct AboutSettingsSection: View {
     @State private var exportURL: URL?
     @State private var exportError: String?
     @State private var showingPrivacyPolicy = false
+    @State private var showingPaywall = false
+    @State private var showingManageSubscriptions = false
+    @State private var restoreMessage: String?
+    @ObservedObject private var pro = ProStore.shared
 
     var body: some View {
         VStack(spacing: 12) {
+            card(title: "Progressive Lift Pro") {
+                if pro.isPro {
+                    HStack(spacing: 12) {
+                        Image(systemName: "checkmark.seal.fill")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundColor(.accentSuccess)
+                            .frame(width: 24)
+                        Text("Pro is active")
+                            .font(.bodyFont)
+                            .foregroundColor(.textPrimary)
+                        Spacer()
+                    }
+                    .padding(16)
+                    Divider().background(Color.white.opacity(0.06)).padding(.horizontal, 16)
+                    row(icon: "creditcard", title: "Manage Subscription") { showingManageSubscriptions = true }
+                } else {
+                    row(icon: "star", title: "Upgrade to Pro") { showingPaywall = true }
+                    Divider().background(Color.white.opacity(0.06)).padding(.horizontal, 16)
+                    row(icon: "arrow.clockwise", title: "Restore Purchases") { restore() }
+                }
+            }
+
             card(title: "Your Data") {
                 row(icon: "square.and.arrow.up", title: "Export Workouts (CSV)") { export() }
-                Text("Your workouts are stored on this device and synced through your own iCloud. Export a CSV to move them to another app.")
+                Text(CloudSync.isEnabled
+                     ? "Your workouts are stored on this device and synced through your own iCloud. Export a CSV to move them to another app."
+                     : "Your workouts are stored on this device. Pro syncs them through your own iCloud. Export a CSV to move them to another app.")
                     .font(.system(size: 13, weight: .regular))
                     .foregroundColor(.textTertiary)
                     .padding(.horizontal, 16)
@@ -49,10 +78,30 @@ struct AboutSettingsSection: View {
         .sheet(isPresented: $showingPrivacyPolicy) {
             PrivacyPolicyView()
         }
+        .sheet(isPresented: $showingPaywall) {
+            PaywallView()
+        }
+        .manageSubscriptionsSheet(isPresented: $showingManageSubscriptions)
+        .alert("Restore Purchases", isPresented: Binding(get: { restoreMessage != nil }, set: { if !$0 { restoreMessage = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(restoreMessage ?? "")
+        }
         .alert("Export Failed", isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(exportError ?? "")
+        }
+    }
+
+    private func restore() {
+        Task {
+            do {
+                let restored = try await pro.restore()
+                restoreMessage = restored ? "Pro is restored." : "No Pro purchase was found for this Apple Account."
+            } catch {
+                restoreMessage = error.localizedDescription
+            }
         }
     }
 
@@ -122,7 +171,8 @@ struct PrivacyPolicyView: View {
 
     private let sections: [(String, String)] = [
         ("Summary", "\(AppInfo.displayName) does not collect, transmit, or sell any personal data. There are no accounts, ads, analytics, or tracking."),
-        ("Where your data is stored", "Your workouts, exercises, routines, goals, and preferences are stored on your device. If you are signed in to iCloud, they are also synced through your own private iCloud database so they appear on your other devices. That database belongs to your Apple Account: the developer cannot see or access it, and no other server is involved."),
+        ("Where your data is stored", "Your workouts, exercises, routines, goals, and preferences are stored on your device. With Progressive Lift Pro, and if you are signed in to iCloud, they are also synced through your own private iCloud database so they appear on your other devices. That database belongs to your Apple Account: the developer cannot see or access it, and no other server is involved."),
+        ("Purchases", "Progressive Lift Pro is bought through Apple. Apple handles the payment; the developer never receives your payment details or Apple Account information. The app only asks Apple whether Pro is active on this device."),
         ("Exports", "If you use Export Workouts, a CSV file is created and handed to the iOS share sheet. Where it goes next (Files, AirDrop, email, another app) is entirely your choice."),
         ("Notifications and Live Activities", "Rest timer alerts are scheduled locally on your device. The only notifications the app receives are silent ones from iCloud telling it new data has synced."),
         ("Backups", "Your data may be included in your own iCloud or computer device backups, which are controlled by your Apple settings, not by this app."),
@@ -135,7 +185,7 @@ struct PrivacyPolicyView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    Text("Effective November 26, 2026")
+                    Text("Effective December 15, 2026")
                         .font(.system(size: 13))
                         .foregroundColor(.textTertiary)
                     ForEach(sections, id: \.0) { title, body in

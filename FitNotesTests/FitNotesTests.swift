@@ -870,3 +870,32 @@ final class StatsServiceTests: XCTestCase {
         XCTAssertEqual(StatsService.shared.weightComparisonPhrase(forKg: 33_000), "3 school buses")
     }
 }
+
+// MARK: - Pro gating
+
+@MainActor
+final class ProGatingTests: XCTestCase {
+    func testFreePeriodsAreSevenAndThirtyDays() {
+        XCTAssertEqual(InsightsPeriod.allCases.filter(\.isFree), [.week, .month])
+    }
+
+    func testSyncIsOffUnderTests() {
+        // The host app's store must stay local in tests, Pro or not.
+        XCTAssertFalse(CloudSync.isEnabled)
+    }
+
+    func testFreeUserRoutineLimit() throws {
+        let schema = Schema(versionedSchema: FitNotesSchemaV3.self)
+        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)])
+        let context = ModelContext(container)
+        let store = ProStore.shared
+        try XCTSkipIf(store.isPro, "Pro is active in this simulator; the free limit doesn't apply")
+
+        for i in 0..<ProStore.freeRoutineLimit {
+            XCTAssertTrue(store.canAddRoutine(modelContext: context))
+            _ = RoutineService.shared.createRoutine(name: "Routine \(i)", modelContext: context)
+            try context.save()
+        }
+        XCTAssertFalse(store.canAddRoutine(modelContext: context))
+    }
+}

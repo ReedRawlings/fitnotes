@@ -670,6 +670,9 @@ enum InsightsPeriod: Int, CaseIterable {
         }
     }
 
+    /// Periods available without Pro.
+    var isFree: Bool { self == .week || self == .month }
+
     /// Returns the number of days for this period, or nil for all-time
     var days: Int? {
         let calendar = Calendar.current
@@ -709,6 +712,9 @@ enum InsightsPeriod: Int, CaseIterable {
 /// Segmented control for selecting time period in Insights tab
 struct InsightsPeriodSelector: View {
     @Binding var selectedPeriod: Int
+    /// Periods that need Pro show a lock and call `onLockedTap` instead of selecting.
+    var isLocked: (InsightsPeriod) -> Bool = { _ in false }
+    var onLockedTap: () -> Void = {}
 
     private var availablePeriods: [InsightsPeriod] {
         InsightsPeriod.allCases
@@ -719,19 +725,29 @@ struct InsightsPeriodSelector: View {
             HStack(spacing: 0) {
                 ForEach(availablePeriods, id: \.rawValue) { period in
                     Button(action: {
+                        if isLocked(period) {
+                            onLockedTap()
+                            return
+                        }
                         withAnimation(.standardSpring) {
                             selectedPeriod = period.rawValue
                         }
                     }) {
-                        Text(period.title)
-                            .font(selectedPeriod == period.rawValue ? .system(size: 14, weight: .semibold) : .system(size: 14, weight: .medium))
-                            .foregroundColor(selectedPeriod == period.rawValue ? .textPrimary : .textSecondary)
-                            .padding(.horizontal, 16)
-                            .frame(height: 36)
-                            .background(
-                                RoundedRectangle(cornerRadius: 10)
-                                    .fill(selectedPeriod == period.rawValue ? Color.tertiaryBg : Color.clear)
-                            )
+                        HStack(spacing: 4) {
+                            if isLocked(period) {
+                                Image(systemName: "lock.fill")
+                                    .font(.system(size: 10, weight: .semibold))
+                            }
+                            Text(period.title)
+                                .font(selectedPeriod == period.rawValue ? .system(size: 14, weight: .semibold) : .system(size: 14, weight: .medium))
+                        }
+                        .foregroundColor(selectedPeriod == period.rawValue ? .textPrimary : .textSecondary)
+                        .padding(.horizontal, 16)
+                        .frame(height: 36)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(selectedPeriod == period.rawValue ? Color.tertiaryBg : Color.clear)
+                        )
                     }
                     .buttonStyle(PlainButtonStyle())
                 }

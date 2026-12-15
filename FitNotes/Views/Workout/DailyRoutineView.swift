@@ -10,6 +10,7 @@ struct WorkoutView: View {
     @State private var showingAddExercise = false
     @State private var selectedDate = Date()
     @State private var showingSaveRoutineDialog = false
+    @State private var showingRoutinePaywall = false
     @State private var showingUpdateRoutineDialog = false
     @State private var routineName = ""
     @State private var routineDescription = ""
@@ -114,7 +115,13 @@ struct WorkoutView: View {
                         if let workout = getWorkoutForDate(displayDate), !workout.exercises.isEmpty {
                             // One menu keeps the header on one line on every iPhone size
                             Menu {
-                                Button(action: { showingSaveRoutineDialog = true }) {
+                                Button(action: {
+                                    if ProStore.shared.canAddRoutine(modelContext: modelContext) {
+                                        showingSaveRoutineDialog = true
+                                    } else {
+                                        showingRoutinePaywall = true
+                                    }
+                                }) {
                                     Label("Save as New Routine", systemImage: "plus.square.on.square")
                                 }
                                 Button(action: { showingUpdateRoutineDialog = true }) {
@@ -288,6 +295,9 @@ struct WorkoutView: View {
                 modelContext: modelContext,
                 onComplete: { }
             )
+        }
+        .sheet(isPresented: $showingRoutinePaywall) {
+            PaywallView()
         }
         .sheet(isPresented: $showingUpdateRoutineDialog) {
             UpdateRoutineFromWorkoutView(
