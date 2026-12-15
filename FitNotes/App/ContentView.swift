@@ -2121,6 +2121,7 @@ struct PreferencesView: View {
     @State private var showingTimePicker = false
     @State private var tempSelectedSeconds: Int = 90
     @State private var showingYearInReview = false
+    @State private var showingYearInReviewPaywall = false
 
     // Expandable section states
     @State private var isWeightUnitExpanded = false
@@ -2465,7 +2466,6 @@ struct InsightsView: View {
     @State private var selectedPeriod: Int = 0 // Uses InsightsPeriod raw values
     @State private var showingAddGoal = false
     @State private var showingYearInReview = false
-    @State private var showingYearInReviewPaywall = false
     @State private var showingPaywall = false
     @ObservedObject private var pro = ProStore.shared
 
