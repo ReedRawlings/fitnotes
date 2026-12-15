@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Product
 
-**Progressive Lift** (the repo, scheme, targets and Swift module are still called FitNotes) is a free, private gym log for iPhone. You log sets and reps fast with a custom number pad. It suggests your next weight when you hit the top of your rep range (progressive overload), tracks estimated 1RM and weight PRs, and offers routines with weekday or every-N-days schedules, supersets, a plate calculator, a rest timer with a Live Activity, insights (volume, streaks, muscle groups, recovery heatmap, goals, year in review) and CSV export. It's for people who lift weights and want a no-account, no-ads logbook. **Monetization: none.** It's fully free, with no StoreKit purchases, ads or analytics. StoreKit is imported only for `requestReview`. Paywall, StoreKit subscriptions, MailerLite and Supabase auth all existed in 2025 and were removed in 2026-08.
+**Progressive Lift** (the repo, scheme, targets and Swift module are still called FitNotes) is a free, private gym log for iPhone. You log sets and reps fast with a custom number pad. It suggests your next weight when you hit the top of your rep range (progressive overload), tracks estimated 1RM and weight PRs, and offers routines with weekday or every-N-days schedules, supersets, a plate calculator, a rest timer with a Live Activity, insights (volume, streaks, muscle groups, recovery heatmap, goals, year in review) and CSV export. It's for people who lift weights and want a no-account, no-ads logbook. **Monetization: Progressive Lift Pro (from 1.0, build 21).** `ProStore` (`Services/ProStore.swift`, StoreKit 2): `com.fitnotes.premium.monthly` ($1.99) and `.yearly` ($12.99), auto-renewable with a 14-day free trial, and `com.fitnotes.premium.lifetime` ($19.99, non-consumable). Prices and the trial come from App Store Connect, not the code. Pro unlocks iCloud sync (`CloudSync.isEnabled` needs Pro; it takes effect on the next launch), Insights beyond 30 days, the muscle recovery and muscle group cards, goals, Year in Review and more than `ProStore.freeRoutineLimit` (3) routines. Logging, progression, PRs, rest timer, plate calculator and CSV export stay free. `PaywallView` carries the 3.1.2 disclosures; Settings → Preferences has the Pro card. DEBUG launch arguments `-proUnlocked` / `-proLocked` force the state. No ads, analytics or accounts. (A 2025 paywall, MailerLite and Supabase auth were removed in 2026-08.)
 
 ## Store facts (verified in project.pbxproj, 2026-11-26)
 
@@ -17,7 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | Team | `6N75SAQ2KX`, automatic signing. Copyright "Future Selves" |
 | iCloud container | `iCloud.Future-Selves.FitNotes` (CloudKit, private DB) |
 | Capabilities | iCloud/CloudKit, push (`aps-environment`, needed for CloudKit silent pushes), `remote-notification` background mode, Live Activities (`NSSupportsLiveActivities`), local notifications |
-| Not used | HealthKit, App Groups, home-screen widgets, IAP, third-party SDKs |
+| Not used | HealthKit, App Groups, home-screen widgets, third-party SDKs |
 | Category | Health & Fitness (`LSApplicationCategoryType`) |
 | Encryption | `ITSAppUsesNonExemptEncryption = NO` |
 | Support / privacy URLs | https://reedrawlings.github.io/fitnotes/ and `/privacy.html` (from `docs/`, GitHub Pages) |
@@ -158,7 +158,7 @@ All numeric data uses monospaced fonts. Primary actions use coral-orange gradien
 
 ## Development Notes
 
-- The app is fully free with no premium/StoreKit gating, no accounts/auth and no backend of its own (Supabase was removed 2026-08). Sync goes only through the user's private iCloud
+- Free core plus Pro (see Product). No accounts/auth and no backend of its own (Supabase was removed 2026-08). Sync goes only through the user's private iCloud, and only with Pro
 - DEBUG builds auto-seed demo data via `DevDataSeeder.seedIfNeeded()`
 - Database stored at `{Documents}/FitNotes.sqlite`
 - iCloud sync via SwiftData + CloudKit private database (`iCloud.Future-Selves.FitNotes`, `CloudSync` in `Services/SyncDeduplicator.swift`; off under XCTest and with the `-disableCloudSync` launch argument, which the UI tests pass because unsigned test builds have no iCloud entitlement and CloudKit traps at launch). Models must stay CloudKit-compatible: no `@Attribute(.unique)`, a default on every non-optional property, to-many relationships optional with an explicit inverse (`Routine/Workout.exerciseItems`, wrapped by non-optional `exercises`). Test containers pass `cloudKitDatabase: .none`
@@ -176,7 +176,7 @@ All numeric data uses monospaced fonts. Primary actions use coral-orange gradien
 
 - **Naming:** the user-facing name is "Progressive Lift". Never add "FitNotes" to user-visible strings. "FitNotes" is also the name of an established third-party workout log (not verified here), so it can't be the store name.
 - **Secrets:** git history (commits `fb7b1a6`/`21346dd`, 2025-12-26, until `207dc0a`) contains a Supabase project URL and an `sb_secret_` key in `FitNotes/Config/Secrets.swift`. The GitHub repo is **public**. That Supabase project was deleted on 2026-11-29, so the key is dead. Never re-add secrets: `Secrets.swift` and `*.xcconfig` are gitignored.
-- **CloudKit sync is on by default** (`CloudSync.isEnabled` reads UserDefaults `iCloudSyncEnabled`, default true). No UI sets that key yet. Turning it off would need a relaunch.
+- **CloudKit sync needs Pro** (`CloudSync.isEnabled` = UserDefaults `iCloudSyncEnabled`, default true, AND the cached Pro entitlement `proAccessCached`). No UI sets the sync key yet. Any change takes effect on the next launch.
 - `aps-environment` is `development` in the entitlements. Automatic signing switches it to production on App Store export. Don't hand-edit it.
 - `.DS_Store` and `xcuserdata/` files are tracked in git despite `.gitignore`, so they show up as modified constantly. Don't commit them.
 - The design is dark-only (`.preferredColorScheme(.dark)` at the root).

@@ -2170,7 +2170,9 @@ struct PreferencesView: View {
                         YearInReviewCard(
                             currentYear: currentYear,
                             hasData: hasYearData,
-                            onTap: { showingYearInReview = true }
+                            onTap: {
+                                if ProStore.shared.isPro { showingYearInReview = true } else { showingYearInReviewPaywall = true }
+                            }
                         )
                         .padding(.horizontal, 20)
                         .padding(.top, 8)
@@ -2435,6 +2437,9 @@ struct PreferencesView: View {
                 YearInReviewSheet(data: yearInReviewData)
             }
         }
+        .sheet(isPresented: $showingYearInReviewPaywall) {
+            PaywallView()
+        }
         .onAppear {
             yearInReviewData = InsightsService.shared.getYearInReview(year: currentYear, modelContext: modelContext)
         }
@@ -2460,6 +2465,7 @@ struct InsightsView: View {
     @State private var selectedPeriod: Int = 0 // Uses InsightsPeriod raw values
     @State private var showingAddGoal = false
     @State private var showingYearInReview = false
+    @State private var showingYearInReviewPaywall = false
     @State private var showingPaywall = false
     @ObservedObject private var pro = ProStore.shared
 
