@@ -95,6 +95,9 @@ struct FitNotesApp: App {
             // The design is dark-only; without this, sheets and nav titles render dark-on-dark
             // when the phone is in light mode
             .preferredColorScheme(.dark)
+            // Pro entitlements and products (StoreKit). Updates the cached flag that decides
+            // whether the next launch opens the store with iCloud sync.
+            .task { ProStore.shared.start() }
             // Merge copies another device created before the two had synced. Imports arrive in
             // bursts, so wait for them to settle.
             .onReceive(

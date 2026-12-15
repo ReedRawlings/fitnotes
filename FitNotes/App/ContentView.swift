@@ -909,6 +909,7 @@ struct HomeView: View {
     @State private var showingRoutineDetail: Routine?
     @State private var dismissedScheduledRoutineId: UUID? // Track if user dismissed today's prompt
     @State private var showingAddGoal = false
+    @State private var showingHomePaywall = false
 
     // MARK: - Cached Stats
     // Computed by refreshHomeStats() on appear / tab-switch-to-Home / goal or routine
@@ -1035,7 +1036,9 @@ struct HomeView: View {
                             // Goals & Targets
                             GoalsCardView(
                                 goalProgress: goalProgress,
-                                onAddGoal: { showingAddGoal = true },
+                                onAddGoal: {
+                                    if ProStore.shared.isPro { showingAddGoal = true } else { showingHomePaywall = true }
+                                },
                                 onDeleteGoal: { goal in
                                     InsightsService.shared.deleteGoal(goal, modelContext: modelContext)
                                 }
@@ -1095,6 +1098,9 @@ struct HomeView: View {
         .sheet(isPresented: $showingAddGoal) {
             AddGoalSheet()
                 .environmentObject(appState)
+        }
+        .sheet(isPresented: $showingHomePaywall) {
+            PaywallView()
         }
         .onAppear {
             refreshHomeStats()
@@ -1366,6 +1372,7 @@ struct RoutinesView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Routine.name) private var routines: [Routine]
     @State private var showingAddRoutine = false
+    @State private var showingPaywall = false
     @State private var selectedRoutine: Routine?
     @State private var addExerciseRoutine: Routine?
     @State private var routineToDelete: Routine?
@@ -1418,13 +1425,20 @@ struct RoutinesView: View {
             VStack {
                 Spacer()
                 PrimaryActionButton(title: "New Routine") {
-                    showingAddRoutine = true
+                    if ProStore.shared.canAddRoutine(modelContext: modelContext) {
+                        showingAddRoutine = true
+                    } else {
+                        showingPaywall = true
+                    }
                 }
                 .padding(.bottom, 8) // Small padding above tab bar
             }
         }
         .sheet(isPresented: $showingAddRoutine) {
             AddRoutineView()
+        }
+        .sheet(isPresented: $showingPaywall) {
+            PaywallView()
         }
         .sheet(item: $selectedRoutine) { routine in
             NavigationStack {
@@ -2156,7 +2170,9 @@ struct PreferencesView: View {
                         YearInReviewCard(
                             currentYear: currentYear,
                             hasData: hasYearData,
-                            onTap: { showingYearInReview = true }
+                            onTap: {
+                                if ProStore.shared.isPro { showingYearInReview = true } else { showingYearInReviewPaywall = true }
+                            }
                         )
                         .padding(.horizontal, 20)
                         .padding(.top, 8)
@@ -2421,6 +2437,9 @@ struct PreferencesView: View {
                 YearInReviewSheet(data: yearInReviewData)
             }
         }
+        .sheet(isPresented: $showingYearInReviewPaywall) {
+            PaywallView()
+        }
         .onAppear {
             yearInReviewData = InsightsService.shared.getYearInReview(year: currentYear, modelContext: modelContext)
         }
@@ -2446,6 +2465,9 @@ struct InsightsView: View {
     @State private var selectedPeriod: Int = 0 // Uses InsightsPeriod raw values
     @State private var showingAddGoal = false
     @State private var showingYearInReview = false
+    @State private var showingYearInReviewPaywall = false
+    @State private var showingPaywall = false
+    @ObservedObject private var pro = ProStore.shared
 
     // MARK: - Cached Stats
     // All of these are full-history SwiftData fetches + aggregation. They are computed
@@ -2579,18 +2601,33 @@ struct InsightsView: View {
                                 YearInReviewCard(
                                     currentYear: currentYear,
                                     hasData: hasYearData,
-                                    onTap: { showingYearInReview = true }
+                                    onTap: {
+                                        if pro.isPro { showingYearInReview = true } else { showingPaywall = true }
+                                    }
                                 )
                                 .padding(.horizontal, 20)
                                 .padding(.top, 8)
                             }
 
                             // Period Selector
-                            InsightsPeriodSelector(selectedPeriod: $selectedPeriod)
+                            InsightsPeriodSelector(
+                                selectedPeriod: $selectedPeriod,
+                                isLocked: { !pro.isPro && !$0.isFree },
+                                onLockedTap: { showingPaywall = true }
+                            )
 
-                            // Muscle Recovery Heatmap
-                            MuscleRecoveryHeatmapView(recoveryStatus: muscleRecoveryStatus)
+                            // Muscle Recovery Heatmap (Pro)
+                            if pro.isPro {
+                                MuscleRecoveryHeatmapView(recoveryStatus: muscleRecoveryStatus)
+                                    .padding(.horizontal, 20)
+                            } else {
+                                ProLockedCard(
+                                    title: "Muscle Recovery",
+                                    subtitle: "See which muscle groups are rested and ready to train",
+                                    onTap: { showingPaywall = true }
+                                )
                                 .padding(.horizontal, 20)
+                            }
 
                             // Volume Chart
                             VolumeChartView(data: volumeData, periodType: chartPeriodType)
@@ -2609,9 +2646,18 @@ struct InsightsView: View {
                             )
                             .padding(.horizontal, 20)
 
-                            // Muscle Group Breakdown
-                            MuscleGroupBreakdownView(breakdown: muscleBreakdown)
+                            // Muscle Group Breakdown (Pro)
+                            if pro.isPro {
+                                MuscleGroupBreakdownView(breakdown: muscleBreakdown)
+                                    .padding(.horizontal, 20)
+                            } else {
+                                ProLockedCard(
+                                    title: "Muscle Groups",
+                                    subtitle: "See how your volume splits across muscle groups",
+                                    onTap: { showingPaywall = true }
+                                )
                                 .padding(.horizontal, 20)
+                            }
 
                             // Top Exercises
                             TopExercisesView(topExercises: topExercises)
@@ -2633,6 +2679,9 @@ struct InsightsView: View {
                         AddGoalSheet()
                             .environmentObject(appState)
                     }
+                    .sheet(isPresented: $showingPaywall) {
+                        PaywallView()
+                    }
                     .fullScreenCover(isPresented: $showingYearInReview) {
                         if let yearInReviewData {
                             YearInReviewSheet(data: yearInReviewData) {
@@ -2650,6 +2699,9 @@ struct InsightsView: View {
         }
         .onChange(of: selectedPeriod) { _, _ in
             refreshStats()
+        }
+        .onChange(of: pro.isPro) { _, isPro in
+            if !isPro && !currentPeriod.isFree { selectedPeriod = InsightsPeriod.month.rawValue }
         }
         .onChange(of: appState.selectedTab) { _, newTab in
             // Refresh when switching TO the Insights tab so data is fresh per visit

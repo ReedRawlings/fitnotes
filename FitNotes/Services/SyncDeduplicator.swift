@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 /// iCloud sync settings. The store's CloudKit mode is chosen when the ModelContainer is built,
-/// so a change to `isEnabled` takes effect on the next launch.
+/// so a change to `isEnabled` (including buying Pro) takes effect on the next launch.
 enum CloudSync {
     static let containerIdentifier = "iCloud.Future-Selves.FitNotes"
     static let enabledKey = "iCloudSyncEnabled"
@@ -15,7 +15,13 @@ enum CloudSync {
         // UI tests launch the app as a separate process, without the variable above. Those test
         // builds are often unsigned (no iCloud entitlement), and CloudKit then traps at launch.
         if ProcessInfo.processInfo.arguments.contains(disableLaunchArgument) { return false }
-        return UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true
+        // iCloud sync is a Pro feature (1.0). Free users keep a local store; nothing is deleted.
+        return userWantsSync && ProStore.cachedIsPro
+    }
+
+    /// The user's own setting (no UI yet), separate from whether Pro allows sync.
+    static var userWantsSync: Bool {
+        UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true
     }
 }
 

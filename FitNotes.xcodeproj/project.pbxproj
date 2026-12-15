@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		5C1D0A2E7B3F4E9A8D6C2B04 /* SyncDeduplicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C1D0A2E7B3F4E9A8D6C2B03 /* SyncDeduplicator.swift */; };
+		A1B2C3D4E5F6071829304A02 /* ProStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071829304A01 /* ProStore.swift */; };
+		A1B2C3D4E5F6071829304A04 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071829304A03 /* PaywallView.swift */; };
 		5C1D0A2E7B3F4E9A8D6C2B02 /* SchemaV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C1D0A2E7B3F4E9A8D6C2B01 /* SchemaV2.swift */; };
 		25F88B33E5C5465EB1181C5B193E08F3 /* ExerciseSearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25F88B33E5C5465EB1181C5B193E08F4 /* ExerciseSearchService.swift */; };
 		7413250C2E9F733D0099C49A /* FitNotesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7413250B2E9F733D0099C49A /* FitNotesApp.swift */; };
@@ -113,6 +115,8 @@
 
 /* Begin PBXFileReference section */
 		5C1D0A2E7B3F4E9A8D6C2B03 /* SyncDeduplicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncDeduplicator.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6071829304A01 /* ProStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProStore.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6071829304A03 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
 		5C1D0A2E7B3F4E9A8D6C2B01 /* SchemaV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchemaV2.swift; sourceTree = "<group>"; };
 		25F88B33E5C5465EB1181C5B193E08F4 /* ExerciseSearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseSearchService.swift; sourceTree = "<group>"; };
 		4A97248D302F2B0739B2D5FB /* NumericInputField.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NumericInputField.swift; sourceTree = "<group>"; };
@@ -338,6 +342,7 @@
 				7413253E2E9F733D0099C49A /* ExerciseService.swift */,
 				741325352E9F733D0099C49A /* ExerciseDatabaseService.swift */,
 				5C1D0A2E7B3F4E9A8D6C2B03 /* SyncDeduplicator.swift */,
+				A1B2C3D4E5F6071829304A01 /* ProStore.swift */,
 				25F88B33E5C5465EB1181C5B193E08F4 /* ExerciseSearchService.swift */,
 				741325372E9F733D0099C49A /* DailyRoutineService.swift */,
 				741325542E9F733D0099C49A /* StatsService.swift */,
@@ -352,6 +357,7 @@
 			isa = PBXGroup;
 			children = (
 				B480249B2C67B5C97B7F089C /* AboutSettingsSection.swift */,
+				A1B2C3D4E5F6071829304A03 /* PaywallView.swift */,
 				7423C7B22EF270F100E92CA7 /* Onboarding */,
 				741C98882ECD0D9100753A59 /* Exercise */,
 				741C98892ECD0D9100753A60 /* Workout */,
@@ -636,6 +642,8 @@
 				741C98F92ED1194D00753A52 /* CustomNumericKeyboard.swift in Sources */,
 				741325342E9F733D0099C49A /* ExerciseDatabaseService.swift in Sources */,
 				5C1D0A2E7B3F4E9A8D6C2B04 /* SyncDeduplicator.swift in Sources */,
+				A1B2C3D4E5F6071829304A02 /* ProStore.swift in Sources */,
+				A1B2C3D4E5F6071829304A04 /* PaywallView.swift in Sources */,
 				741325362E9F733D0099C49A /* DailyRoutineService.swift in Sources */,
 				741325382E9F733D0099C49A /* ExercisesView.swift in Sources */,
 				7413253A2E9F733D0099C49A /* DailyRoutineView.swift in Sources */,
@@ -852,7 +860,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = FitNotes/FitNotes.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				DEVELOPMENT_ASSET_PATHS = "\"FitNotes/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -890,7 +898,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = FitNotes/FitNotes.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				DEVELOPMENT_ASSET_PATHS = "\"FitNotes/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -926,7 +934,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 1.0;
@@ -944,7 +952,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 1.0;
@@ -961,7 +969,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "Future-Selves.FitNotesUITests";
@@ -977,7 +985,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "Future-Selves.FitNotesUITests";
@@ -996,7 +1004,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = RestTimerWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = RestTimerWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Rest Timer";
@@ -1027,7 +1035,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = RestTimerWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = RestTimerWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Rest Timer";
